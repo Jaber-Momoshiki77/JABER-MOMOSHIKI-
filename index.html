@@ -1,0 +1,136 @@
+# JABER-MOMOSHIKI-
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>طاقم One Piece Bounty Rush</title>
+<style>
+:root{color-scheme:dark;--bg:#0a0e1a;--c1:#131a2e;--c2:#1b2544;--tx:#eef1f8;--mu:#8f9bb8;--ac:#f5b301;--rd:#e63946;--gr:#2ecc71;--bd:#2a3556;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#24305a 0,var(--bg) 55%) fixed;color:var(--tx);font-family:Tahoma,"Segoe UI",Arial,sans-serif;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:#0d1326ee;border-bottom:1px solid var(--bd)}
+nav a{flex:none;padding:7px 14px;border-radius:20px;color:var(--mu);text-decoration:none;font-size:14px;border:1px solid transparent}
+nav a.on{color:#111;background:var(--ac);font-weight:700}
+main{max-width:980px;margin:0 auto;padding:12px}
+h1,h2,h3{margin:.4em 0}h2{color:var(--ac);font-size:18px;border-right:4px solid var(--rd);padding-right:8px;margin-top:20px}
+.hero{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#1d2a54,#3a1a2a);border:1px solid var(--bd);border-radius:16px;padding:16px;overflow:hidden}
+.hero img,.hero svg{width:110px;height:110px;flex:none;border-radius:14px;object-fit:cover}
+.hero p{color:var(--mu);margin:0}
+.gate{max-width:520px;margin:20px auto;padding:16px;text-align:center}.gate svg{width:90px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.card,.mc{background:var(--c1);border:1px solid var(--bd);border-radius:12px;padding:12px}
+.mc{cursor:pointer;display:flex;flex-direction:column;gap:2px}.mc:hover{border-color:var(--ac)}
+small,.mu{color:var(--mu);font-size:13px}
+.tag{align-self:flex-start;font-size:12px;padding:1px 9px;border-radius:10px;background:var(--c2)}
+.tag.leader{background:var(--ac);color:#111}.tag.deputy{background:var(--rd)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.stats div{background:var(--c1);border-radius:10px;padding:8px;text-align:center;border:1px solid var(--bd)}.stats b{display:block;font-size:20px;color:var(--ac)}
+input,select,textarea,button{font:inherit;color:var(--tx)}
+input,select,textarea{width:100%;background:var(--c2);border:1px solid var(--bd);border-radius:8px;padding:9px;margin:3px 0 8px}
+label{font-size:13px;color:var(--mu)}
+.b{background:var(--ac);color:#111;border:0;border-radius:9px;padding:9px 16px;font-weight:700;cursor:pointer}
+.b.r{background:var(--rd);color:#fff}.b.g{background:var(--c2);color:var(--tx);border:1px solid var(--bd)}.b.s{padding:4px 10px;font-size:13px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.form{text-align:right;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));column-gap:10px}
+.form .w{grid-column:1/-1}
+#msgs{height:52vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:8px;background:var(--c1);border:1px solid var(--bd);border-radius:12px}
+.m{max-width:80%;background:var(--c2);border-radius:12px;padding:6px 10px;align-self:flex-start}.m.me{align-self:flex-end;background:#3a2a10}
+.m i{font-style:normal;font-size:12px;color:var(--ac);display:block}.stk{font-size:46px;line-height:1.1;text-align:center}.stk small{display:block;font-size:12px;color:var(--tx)}
+.sbar{display:flex;gap:6px;overflow-x:auto;padding:6px 0}.sbar button{flex:none;background:var(--c2);border:1px solid var(--bd);border-radius:10px;padding:4px 8px;font-size:24px;cursor:pointer}
+.it{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--bd)}.it:last-child{border:0}
+.ev{border-right:3px solid var(--ac);padding-right:8px}
+table{width:100%;border-collapse:collapse}td{padding:6px;border-bottom:1px solid var(--bd)}td:first-child{color:var(--mu);width:42%}
+footer{max-width:980px;margin:24px auto 12px;padding:14px;text-align:center;border-top:1px solid var(--bd);color:var(--mu);font-size:13px;line-height:2}footer b{color:var(--ac)}
+</style></head><body>
+<nav id="nav"></nav><main id="app"><p class="mu" style="text-align:center">جاري التحميل…</p></main>
+<footer><div>👑 المالك: <b>Jaber Momoshiki</b> · 🛠 صناعة الموقع: <b>Jaber Momoshiki</b></div><div>⚓ الإدارة: <b>Jaber Momoshiki</b></div><div>© 2026 جميع الحقوق محفوظة لموقع <b>Jaber Momoshiki</b></div></footer>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// ===== الإعدادات: انسخها من Firebase Console ← Project settings ← Your apps =====
+const FIREBASE_CONFIG={apiKey:'ضع_apiKey',authDomain:'ضع_authDomain',projectId:'ضع_projectId',storageBucket:'',messagingSenderId:'',appId:'ضع_appId'};
+const LEADER_ID='ضع_ID_القائد_هنا'; // ID حسابك في اللعبة (بحروف صغيرة)؛ صاحبه يصبح القائد
+const isLead=()=>!!uid&&uid==='u_'+LEADER_ID.toLowerCase().trim();
+// =====================================================================
+const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),n=v=>Number(v)||0;
+const HAT='<svg viewBox="0 0 100 100"><ellipse cx="50" cy="66" rx="46" ry="14" fill="#e8b84a"/><path d="M22 64C22 28 78 28 78 64Z" fill="#f5cf5e"/><path d="M23 56Q50 66 77 56L78 64Q50 74 22 64Z" fill="#d62839"/></svg>';
+const ST=[['👒','سأصبح ملك القراصنة!'],['🍖','جوعان! لحم!'],['😁','شيشيشي!'],['🏴‍☠️','ارفع العلم!'],['⚔️','إلى المعركة!'],['🔥','وقت الهايبر!'],['💀','سقطنا!'],['🌊','وجهتنا غراند لاين'],['💰','المكافأة ارتفعت!'],['🗡️','ثلاثة سيوف'],['🎯','ضربة قاضية'],['🤝','طاقم واحد'],['🏆','موسم الرانكد'],['💎','جواهر ومكافآت!'],['🎁','هدية الإيفنت'],['🏅','S+ أخيراً!'],['🌟','سحبت SS!'],['🎮','جاهز للإيفنت+++'],['👑','قائد الطاقم'],['🚢','انضم لسفينتنا'],['😭','ما طلع لي شي'],['🥇','المركز الأول!']];
+const ROLE={leader:'قائد',deputy:'نائب',member:'عضو'},RO={leader:0,deputy:1,member:2};
+const FL=[['name','الاسم الشخصي',1],['igName','اسم اللاعب داخل اللعبة (In-Game Name)',1],['igId','ID اللاعب داخل اللعبة',1],['level','المستوى (Rank / Level)'],['hyper','رتبة الهايبر الحالية'],['next','هدف الهايبر القادم'],['s','عدد شخصيات S','number'],['sp','عدد شخصيات S+','number'],['ss','عدد شخصيات SS','number'],['support','قوة الدعم Support %','number'],['mains','الشخصيات الرئيسية / المفضلة','text','w']];
+let RM=[],DU=[],SG=[],amode='in',db,user,uid=null,lead=false,M={},R={},N=[],V=[],C={fields:[]},CH=[],ready=0,viewId=null,editing=null,sort='lvl',touched=0;
+const ses=()=>{try{return localStorage.getItem('crewU')}catch(e){return null}};
+const hx=async(p,s)=>{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(s),iterations:100000,hash:'SHA-256'},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+const role=id=>R[id]?.role||(lead&&id===uid?'leader':'member');
+const appr=()=>Object.keys(M).filter(id=>R[id]?.status==='ok');
+const nm=id=>M[id]?.igName||M[id]?.name||'قرصان';
+const act=m=>{const d=Date.now()-(m.lastActive||0);return !m.lastActive?'—':d<6e5?'🟢 نشط الآن':d<864e5?'نشط اليوم':'آخر نشاط منذ '+Math.floor(d/864e5)+' يوم'};
+const dt=t=>t?new Date(t).toLocaleDateString('ar'):'';
+const cur=()=>location.hash.slice(1)||'home';
+const snap=(q,f)=>q.onSnapshot(s=>{f(s);ready=1;render()},e=>console.error(e));
+(async()=>{
+ const t=setTimeout(()=>{if(!ready)$('#app').innerHTML='<div class="gate"><h2>تعذّر الاتصال</h2><p class="mu">تأكد من إعدادات Firebase ومن اتصال الإنترنت.</p></div>'},10000);
+ try{if(!FIREBASE_CONFIG.apiKey||FIREBASE_CONFIG.apiKey.startsWith('ضع')){$('#app').innerHTML='<div class="gate"><h2>⚙️ الموقع يحتاج إعداد Firebase</h2><p class="mu">افتح الملف وضع إعدادات مشروعك في FIREBASE_CONFIG و LEADER_ID أعلى السكربت.</p></div>';return}firebase.initializeApp(FIREBASE_CONFIG);db=firebase.firestore()}catch(e){console.error(e)}
+ if(!db)return;
+ const s0=ses();uid=s0?'u_'+s0:null;lead=isLead();
+ snap(db.collection('members'),s=>{M={};s.docs.forEach(d=>M[d.id]=d.data())});
+ snap(db.collection('roles'),s=>{R={};s.docs.forEach(d=>R[d.id]=d.data());
+  });
+ snap(db.collection('news').orderBy('t','desc'),s=>{N=s.docs.map(d=>({id:d.id,...d.data()}))});
+ snap(db.collection('events').orderBy('t','asc'),s=>{V=s.docs.map(d=>({id:d.id,...d.data()}))});
+ snap(db.collection('signups'),s=>{SG=s.docs.map(d=>d.data())});
+ snap(db.collection('rooms').orderBy('t','desc'),s=>{RM=s.docs.map(d=>({id:d.id,...d.data()}))});
+ snap(db.collection('duels').orderBy('t','desc').limit(200),s=>{DU=s.docs.map(d=>({id:d.id,...d.data()}))});
+ db.doc('site/config').onSnapshot(d=>{C={fields:[],...(d.data()||{})};render()});
+ db.collection('chat').orderBy('t','desc').limit(60).onSnapshot(s=>{CH=s.docs.map(d=>({id:d.id,...d.data()})).reverse();if(ready&&cur()=='chat'&&appr().length)updChat()});
+})();
+addEventListener('hashchange',()=>{viewId=cur()=='profile'?viewId:null;editing=null;render(1)});
+function authScr(){$('#nav').innerHTML='';$('#app').innerHTML=`<div class="gate">${HAT}<h1>طاقم One Piece Bounty Rush</h1><p>أدخل اسمك و ID حسابك في اللعبة للتسجيل أو الدخول</p><div style="text-align:right"><label>الاسم</label><input id="an" autocomplete="name"><label>ID اللاعب في One Piece Bounty Rush</label><input id="ai" dir="ltr" inputmode="numeric" onkeydown="if(event.key=='Enter')doAuth()"><p id="ae" style="color:var(--rd)"></p><button class="b" style="width:100%" onclick="doAuth()">دخول / تسجيل</button></div><p class="mu">أول مرة؟ سيصلك طلب للقائد، وتدخل بعد الموافقة.</p></div>`}
+async function doAuth(){const nmv=$('#an').value.trim(),id=$('#ai').value.trim().toLowerCase().replace(/\s+/g,''),e=$('#ae');
+ if(!nmv)return e.textContent='اكتب اسمك';
+ if(!/^[a-z0-9_-]{3,30}$/.test(id))return e.textContent='ID غير صحيح (أرقام أو حروف إنجليزية، 3 خانات على الأقل)';
+ try{const d=db.doc('members/u_'+id),s=await d.get();
+ if(s.exists){const o=s.data();if((o.name||'').trim().toLowerCase()!==nmv.toLowerCase())return e.textContent='هذا الـ ID مسجّل باسم مختلف'}
+ else await d.set({name:nmv,igName:nmv,igId:id,x:{},joined:Date.now(),lastActive:Date.now()});
+ try{localStorage.setItem('crewU',id)}catch(x){}uid='u_'+id;lead=isLead();touched=0;render(1)}catch(x){e.textContent='حدث خطأ، حاول مرة أخرى'}}
+function logout(){try{localStorage.removeItem('crewU')}catch(x){}uid=null;lead=false;amode='in';render(1)}
+const TN=[['SS','SS','#e63946'],['SP','S+','#d99a00'],['S','S','#2a9df4']];
+function tl(k,title){const t=(C.tiers||{})[k]||{},has=TN.some(([a])=>t[a]);return`<h2>${title}</h2><div class="card">${has?TN.map(([a,l,c])=>`<div class="it" style="align-items:center"><b style="background:${c};color:#fff;border-radius:8px;padding:6px 12px;min-width:50px;text-align:center">${l}</b><div style="flex:1">${(t[a]||'').split(/[,،\n]/).map(x=>x.trim()).filter(Boolean).map(x=>`<span class="tag" style="display:inline-block;margin:2px">${E(x)}</span>`).join('')||'<span class="mu">—</span>'}</div></div>`).join(''):'<span class="mu">لم يضف القائد التصنيف بعد</span>'}</div>`}
+const tiers=()=>tl('season','🏅 تصنيف شخصيات الموسم (S / S+ / SS)')+tl('last3','🔥 تصنيف شخصيات آخر 3 أيام من الموسم');
+function tedit(){const T2=C.tiers||{};return`<h3>تصنيفات الموسم</h3><div class="card">`+[['season','تصنيف الموسم'],['last3','تصنيف آخر 3 أيام']].map(([k,l])=>`<b>${l}</b>`+TN.map(([a,lb])=>`<label>${lb} (افصل الأسماء بفاصلة)</label><textarea id="t_${k}_${a}" rows="2">${E((T2[k]||{})[a]||'')}</textarea>`).join('')).join('<hr>')+`<button class="b" onclick="saveT()">حفظ التصنيف</button></div>`}
+function saveT(){const t={};for(const k of['season','last3']){t[k]={};for(const [a] of TN)t[k][a]=$('#t_'+k+'_'+a).value.trim()}cfg({tiers:t})}
+function evJoin(e){const L=SG.filter(s=>s.e==e.id),on=L.some(s=>s.u==uid),plus=(e.title||'').includes('+++');return`<div style="margin-top:6px"><button class="b s ${on?'g':''}" onclick="joinEv('${E(e.id)}')">${on?'✅ مسجّل — إلغاء':plus?'🎮 أريد أن ألعب الإيفنت+++':'🎮 أريد المشاركة'}</button> <small>(${L.length}${e.max?'/'+e.max:''}) ${L.map(s=>E(nm(s.u))).join('، ')}</small></div>`}
+async function joinEv(id){const d=db.doc('signups/'+id+'_'+uid);if(SG.some(s=>s.e==id&&s.u==uid))await d.delete();else{const r=RM.find(x=>x.id==id);if(r&&SG.filter(s=>s.e==id).length>=n(r.max))return alert('الروم مكتمل');await d.set({e:id,u:uid,t:Date.now()})}}
+const TC={SS:'#e63946','S+':'#d99a00',S:'#2a9df4'},TR={SS:0,'S+':1,S:2};
+function crewsSec(){const our=C.name||'طاقمنا';let L=(C.crews||'').split(/\n/).map(x=>x.split('|').map(y=>y.trim())).filter(x=>x[0]).map(x=>({n:x[0],t:(x[1]||'SS').toUpperCase(),p:n(x[2])}));if(!L.some(x=>x.n==our))L.push({n:our,t:'SS',p:0});L.sort((a,b)=>(TR[a.t]??9)-(TR[b.t]??9)||b.p-a.p);
+ return`<h2>🏴‍☠️ موسم تصنيف الطواقم</h2><div class="card"><small>هدف كل طاقم هذا الموسم: SS</small>${L.map((x,i)=>`<div class="it" style="align-items:center;${x.n==our?'color:var(--ac)':''}"><span><b>${i+1}.</b> ${E(x.n)}${x.n==our?' 👑':''}</span><span><span class="tag" style="background:${TC[x.t]||'#555'};color:#fff">${E(x.t)}</span> <small>${x.p} نقطة</small></span></div>`).join('')}</div>`}
+function cedit(){return`<h3>موسم تصنيف الطواقم و1v1</h3><div class="card"><label>الطواقم (سطر لكل طاقم: الاسم | SS أو S+ أو S | النقاط)</label><textarea id="cr" rows="4">${E(C.crews||'')}</textarea><button class="b g s" onclick="cfg({crews:$('#cr').value})">حفظ الطواقم</button><hr><p>موسم 1v1 الحالي: <b>${C.duelSeason||1}</b></p><button class="b r s" onclick="if(confirm('بدء موسم 1v1 جديد؟'))cfg({duelSeason:(C.duelSeason||1)+1})">بدء موسم 1v1 جديد</button></div>`}
+function rooms(){return`<h2>🚪 رومات التحديات مع الطاقم</h2><div class="card"><div class="form"><div><label>اسم الروم / التحدي</label><input id="rt"></div><div><label>النوع</label><select id="rk"><option>تحدي كبير</option><option>إيفنت</option><option>رانكد</option><option>تدريب</option></select></div><div><label>عدد اللاعبين (2-25)</label><input id="rm" type="number" min="2" max="25" value="5"></div><div><label>الموعد</label><input id="rw" placeholder="مثال: اليوم 10 م"></div><button class="b w" onclick="addRoom()">إنشاء روم</button></div></div>${RM.map(r=>`<div class="card" style="margin-top:8px"><b>${E(r.title)}</b> <span class="tag">${E(r.kind)}</span><br><small>🗓 ${E(r.when||'-')} · المنشئ: ${E(nm(r.h))}</small>${evJoin({id:r.id,title:r.title,max:r.max})}${r.h==uid||lead?`<p><button class="b r s" onclick="db.doc('rooms/${E(r.id)}').delete()">حذف الروم</button></p>`:''}</div>`).join('')||'<p class="mu">لا توجد رومات — أنشئ أول روم!</p>'}`}
+async function addRoom(){const t=$('#rt').value.trim();if(!t)return alert('اكتب اسم الروم');const m=Math.min(25,Math.max(2,n($('#rm').value)||5));const r=await db.collection('rooms').add({title:t,kind:$('#rk').value,max:m,when:$('#rw').value.trim(),h:uid,t:Date.now()});await db.doc('signups/'+r.id+'_'+uid).set({e:r.id,u:uid,t:Date.now()});render(1)}
+function duel(){const s=C.duelSeason||1,D=DU.filter(d=>(d.s||1)==s),A=appr(),W={};A.forEach(i=>W[i]={w:0,l:0});D.forEach(d=>{const l=d.w==d.a?d.b:d.a;if(W[d.w])W[d.w].w++;if(W[l])W[l].l++});
+ const rows=A.slice().sort((x,y)=>W[y].w-W[x].w||W[x].l-W[y].l);
+ return`<h2>⚔️ موسم 1v1 — الموسم ${s}</h2><div class="card"><label>سجّل نتيجة مواجهتك</label><select id="do"><option value="">اختر الخصم</option>${A.filter(i=>i!=uid).map(i=>`<option value="${E(i)}">${E(nm(i))}</option>`).join('')}</select><select id="dr"><option value="w">فزت ✅</option><option value="l">خسرت ❌</option></select><button class="b" onclick="reportDuel()">تسجيل النتيجة</button></div><h2>🏆 ترتيب الموسم</h2><div class="card">${rows.map((i,k)=>`<div class="it" style="align-items:center"><span><b>${k+1}.</b> ${E(nm(i))}</span><small>فوز ${W[i].w} · خسارة ${W[i].l} · ${W[i].w*3} نقطة</small></div>`).join('')||'<span class="mu">لا أعضاء بعد</span>'}</div><h2>آخر المواجهات</h2><div class="card">${D.slice(0,10).map(d=>`<div class="it"><small>${E(nm(d.w))} هزم ${E(nm(d.w==d.a?d.b:d.a))} · ${dt(d.t)}</small>${lead?`<button class="b r s" onclick="db.doc('duels/${E(d.id)}').delete()">حذف</button>`:''}</div>`).join('')||'<span class="mu">لا مواجهات بعد</span>'}</div>`}
+async function reportDuel(){const o=$('#do').value,r=$('#dr').value;if(!o)return alert('اختر الخصم');await db.collection('duels').add({a:uid,b:o,w:r=='w'?uid:o,s:C.duelSeason||1,t:Date.now()});render(1)}
+function ping(){if(M[uid]&&(!M[uid].lastActive||Date.now()-M[uid].lastActive>3e5))db.doc('members/'+uid).update({lastActive:Date.now()})}
+function gate(msg,form){$('#nav').innerHTML='';$('#app').innerHTML=`<div class="gate">${HAT}<h1>طاقم One Piece Bounty Rush</h1><p>${msg}</p>${form?`<div class="form">${fh({})}<button class="b w" onclick="saveP()">إرسال طلب الانضمام</button></div>`:''}<p><button class="b g s" onclick="logout()">🚪 تسجيل خروج</button></p></div>`}
+function fh(m){const x=m.x||{};return FL.map(([k,l,t,w])=>`<div class="${w||''}"><label>${l}${[3,4].includes(FL.findIndex(f=>f[0]==k))&&0?'':''}</label><input id="f_${k}" type="${t||'text'}" value="${E(m[k])}"></div>`).join('')+(C.fields||[]).map((f,i)=>`<div><label>${E(f)}</label><input id="x_${i}" value="${E(x[f])}"></div>`).join('')}
+async function saveP(){const id=editing||uid,old=M[id]||{},d={x:{}};
+ for(const [k,,r] of FL){d[k]=$('#f_'+k).value.trim();if(r&&!d[k])return alert('أكمل الحقول المطلوبة: الاسم واسم اللاعب و ID')}
+ (C.fields||[]).forEach((f,i)=>d.x[f]=$('#x_'+i).value.trim());
+ d.joined=old.joined||Date.now();d.lastActive=old.lastActive||Date.now();
+ await db.doc('members/'+id).set(d);editing=null;render(1)}
+function render(f){
+ if(!ready)return;
+ if(!f&&document.activeElement&&document.activeElement.matches('input,textarea,select'))return;
+ if(!uid)return authScr();if(lead&&!R[uid]&&!touched){touched=1;db.doc('roles/'+uid).set({status:'ok',role:'leader'})}
+ const mine=M[uid],r=R[uid];
+ if(!lead){if(!mine)return gate('أهلاً بك يا قرصان! سجّل بياناتك أولاً للانضمام إلى الطاقم 🏴‍☠️',1);
+  if(!r)return gate(appr().length>=25?'الطاقم مكتمل (25/25) — طلبك في قائمة الانتظار ✅':'تم إرسال طلبك ✅ بانتظار موافقة القائد.');
+  if(r.status=='ban')return gate('تم حظرك من الطاقم.')}
+ ping();const v=cur(),tabs=[['home','🏠 الرئيسية'],['members','👥 الأعضاء'],['chat','💬 الشات'],['rooms','🚪 الرومات'],['duel','⚔️ 1v1'],['profile','🧑‍✈️ ملفي']];if(lead)tabs.push(['admin','👑 الإدارة']);
+ $('#nav').innerHTML=tabs.map(([k,l])=>`<a href="#${k}" class="${k==v?'on':''}">${l}</a>`).join('')+'<a href="#home" onclick="logout()">🚪 خروج</a>';
+ const fn={home,members:mem,chat,rooms,duel,profile:prof,admin:adm}[v]||home;$('#app').innerHTML=fn();if(v=='chat')updChat(1)}
+const card=id=>{const m=M[id];return`<div class="mc" data-id="${E(id)}" onclick="openP(this.dataset.id)"><b>${E(m.igName||m.name)}</b><span class="tag ${role(id)}">${ROLE[role(id)]}</span><small>المستوى ${E(m.level||'-')} · هايبر: ${E(m.hyper||'-')}</small><small>S:${n(m.s)} · S+:${n(m.sp)} · SS:${n(m.ss)} · دعم ${n(m.support)}%</small><small>${act(m)}</small></div>`};
+const byLvl=a=>a.sort((x,y)=>n(M[y].level)-n(M[x].level)),byAct=a=>a.sort((x,y)=>(M[y].lastActive||0)-(M[x].lastActive||0));
+function openP(id){viewId=id;location.hash='profile';render(1)}
+function home(){const a=appr(),L=byLvl([...a]).slice(0,3),A=byAct([...a]).slice(0,3);
+ return`<div class="hero">${C.banner?`<img src="${E(C.banner)}" alt="">`:HAT}<div><h1>${E(C.name||'طاقمنا')}</h1><p>مرحباً بك على متن السفينة ⚓ — طاقم One Piece Bounty Rush</p></div></div>
+<div class="stats"><div><b>${a.length}/25</b>أعضاء</div><div><b>${L[0]?E(M[L[0]].level||0):0}</b>أعلى مستوى</div><div><b>${a.filter(i=>Date.now()-(M[
