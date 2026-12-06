@@ -517,65 +517,33 @@ function openNews(kind){
   nd.close();loadNews()};
  nd.showModal()}
 </script>
-<script>
-  <button id="musicBtn" style="position:fixed;bottom:16px;left:16px;z-index:9999;padding:10px 16px;border-radius:50px;border:0;background:#e63946;color:#fff;font-size:16px">🎵 موسيقى</button>
+<button id="musicBtn" style="position:fixed;left:14px;bottom:14px;z-index:9999;padding:10px 16px;border-radius:50px;border:0;background:#e63946;color:#fff;font-size:16px">🎵 موسيقى</button>
 <script>
 (() => {
-  let ctx, timer, step = 0, next = 0, on = false;
-  const dur = 60 / 150 / 4;
-  const bass = [55,55,65.41,65.41,73.42,73.42,65.41,49];
-  const lead = [220,261.63,329.63,392,440,392,329.63,261.63];
-  const out = () => ctx.destination;
-
-  function tone(f, t, d, type, v) {
+  let ctx, master, timer, nb, step = 0, next = 0, on = false;
+  const BPM = 170, S = 60 / BPM / 4;
+  const roots = [55, 43.65, 65.41, 49];
+  const chords = [[220,261.63,329.63],[174.61,220,261.63],[261.63,329.63,392],[196,246.94,293.66]];
+  const mel = [
+    [440,0,523.25,0,659.25,0,523.25,0,440,0,523.25,659.25,880,0,659.25,0],
+    [349.23,0,440,0,523.25,0,440,0,349.23,0,440,523.25,698.46,0,523.25,0],
+    [523.25,0,659.25,0,783.99,0,659.25,0,523.25,0,659.25,783.99,1046.5,0,783.99,0],
+    [392,0,493.88,0,587.33,0,493.88,0,392,0,493.88,587.33,783.99,0,587.33,0]
+  ];
+  function init() {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const comp = ctx.createDynamicsCompressor();
+    master = ctx.createGain(); master.gain.value = 0.8;
+    master.connect(comp); comp.connect(ctx.destination);
+  }
+  function osc(f, t, d, type, v, det, lp) {
     const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = type; o.frequency.value = f;
-    g.gain.setValueAtTime(v, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + d);
-    o.connect(g).connect(out()); o.start(t); o.stop(t + d);
+    o.type = type; o.frequency.value = f; o.detune.value = det || 0;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(v, t + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    let n = o;
+    if (lp) { const fl = ctx.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.value = lp; o.connect(fl); n = fl; }
+    n.connect(g); g.connect(master); o.start(t); o.stop(t + d + 0.02);
   }
-  function kick(t) {
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.frequency.setValueAtTime(150, t);
-    o.frequency.exponentialRampToValueAtTime(40, t + 0.12);
-    g.gain.setValueAtTime(0.9, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
-    o.connect(g).connect(out()); o.start(t); o.stop(t + 0.2);
-  }
-  function noise(t, d, v, hp) {
-    const b = ctx.createBuffer(1, ctx.sampleRate * d, ctx.sampleRate);
-    const data = b.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-    s.buffer = b; f.type = "highpass"; f.frequency.value = hp;
-    g.gain.setValueAtTime(v, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + d);
-    s.connect(f).connect(g).connect(out()); s.start(t);
-  }
-  function play(s, t) {
-    if (s % 4 === 0) kick(t);
-    if (s % 8 === 4) noise(t, 0.15, 0.5, 1500);
-    if (s % 2 === 1) noise(t, 0.04, 0.2, 7000);
-    if (s % 2 === 0) tone(bass[(s >> 3) % 8], t, dur * 1.8, "sawtooth", 0.25);
-    tone(lead[s % 8] * (s % 32 < 16 ? 1 : 1.5), t, dur * 0.9, "square", 0.07);
-  }
-  function sched() {
-    while (next < ctx.currentTime + 0.2) {
-      play(step, next); next += dur; step = (step + 1) % 64;
-    }
-  }
-  const btn = document.getElementById("musicBtn");
-  btn.onclick = () => {
-    if (!on) {
-      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-      ctx.resume(); next = ctx.currentTime + 0.1;
-      timer = setInterval(sched, 25);
-      btn.textContent = "🔇 إيقاف";
-    } else {
-      clearInterval(timer);
-      btn.textContent = "🎵 موسيقى";
-    }
-    on = !on;
-  };
-})();
-</script>
+  function noise(t, d, v, type, freq
