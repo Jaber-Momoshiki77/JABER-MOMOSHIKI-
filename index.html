@@ -272,3 +272,334 @@ if(session&&(isLeader()||load(REQ,[]).some(r=>r.id===session.id&&r.status==='app
   })();
 </script>
 <!-- ===== نهاية الكود ===== -->
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>طاقم الأساطير - One Piece Bounty Rush</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#12121f;color:#fff;font-family:Tahoma,Arial,sans-serif;padding:16px}
+  .wrap{max-width:480px;margin:auto;position:relative;z-index:10}
+  h1{text-align:center;margin:8px 0 16px}
+  h2,h3{margin:0 0 10px}
+  .card{background:#1b1b2f;border-radius:16px;padding:16px;margin-top:16px}
+  .sub{text-align:center;opacity:.8;margin-bottom:10px}
+  .tag{font-size:13px;opacity:.8}
+  input,select,button{width:100%;padding:12px;margin-top:10px;border-radius:10px;border:0;font-size:16px;font-family:inherit}
+  button{cursor:pointer;font-weight:bold}
+  .main{background:#ff9f1c;color:#000}
+  .ok{background:#2ec4b6;color:#000}
+  .no{background:#e63946;color:#fff}
+  .gray{background:#444;color:#fff}
+  .row{display:flex;gap:8px;align-items:center}
+  .row>*{flex:1}
+  #msg{margin-top:10px;text-align:center}
+  .bar{height:14px;background:#2a2a45;border-radius:8px;overflow:hidden}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,#ff9f1c,#ffd166);transition:width .6s}
+  .cnt{text-align:center;margin:8px 0 12px;font-weight:bold}
+  .lb{display:flex;align-items:center;gap:10px;background:#242440;border-radius:12px;padding:10px;margin-top:8px}
+  .lb.ss{background:linear-gradient(90deg,#3a2a00,#242440);border:1px solid #ffd166}
+  .pos{width:26px;text-align:center;opacity:.7}
+  .nm{flex:1;font-weight:bold}
+  .rk{min-width:44px;text-align:center;padding:4px 10px;border-radius:20px;background:#2a2a45;font-weight:bold}
+  .ss .rk{background:#ffd166;color:#000}
+  #maint{display:none;position:fixed;inset:0;z-index:999999;background:#12121f;text-align:center;align-items:center;justify-content:center;padding:24px}
+  #stk-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+  .stk{font-size:28px;margin:0;padding:6px 0;background:#2a2a45;border-radius:12px;transition:transform .15s}
+  .stk:active{transform:scale(1.4) rotate(10deg)}
+  .stk-float{position:fixed;z-index:5;pointer-events:none;font-size:28px;opacity:.85;animation:fl 6s ease-in-out infinite}
+  @keyframes fl{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-14px) rotate(6deg)}}
+  .stk-pop{position:fixed;z-index:9999;font-size:40px;pointer-events:none;animation:pop 1.2s ease-out forwards}
+  @keyframes pop{0%{transform:translateY(0) scale(.6);opacity:1}100%{transform:translateY(-120px) scale(1.6);opacity:0}}
+  .foot{text-align:center;margin:24px 0 8px;font-size:13px}
+  .foot a{color:#888;text-decoration:none}
+</style>
+</head>
+<body>
+
+<!-- شاشة الصيانة -->
+<div id="maint">
+  <div>
+    <div style="font-size:64px">🛠️</div>
+    <h2>الموقع تحت الصيانة</h2>
+    <p id="maintMsg" style="opacity:.8;line-height:1.8"></p>
+  </div>
+</div>
+
+<!-- ========== الصفحة العامة ========== -->
+<div id="pub" class="wrap">
+  <h1>⚓ طاقم الأساطير</h1>
+
+  <div class="card">
+    <h2>📝 طلب انضمام</h2>
+    <input id="name" placeholder="اسمك" maxlength="40">
+    <input id="gameId" placeholder="الآي دي في اللعبة" maxlength="30">
+    <button class="main" id="sendBtn">إرسال الطلب للقائد</button>
+    <div id="msg"></div>
+  </div>
+
+  <div class="card">
+    <h2 style="text-align:center">🏆 تحدي الوصول إلى SS</h2>
+    <div class="sub" id="season">الموسم الحالي</div>
+    <div class="bar"><div id="fill"></div></div>
+    <div class="cnt" id="cnt"></div>
+    <div id="lbList">جاري التحميل...</div>
+  </div>
+
+  <div class="card" style="text-align:center">
+    <h2>🎀 ملصقات الطاقم</h2>
+    <div id="stk-grid"></div>
+  </div>
+
+  <div class="foot"><a href="#admin">👑 دخول القائد</a></div>
+</div>
+
+<!-- ========== لوحة القائد ========== -->
+<div id="adm" class="wrap" style="display:none">
+  <h1>👑 لوحة القائد</h1>
+  <a href="#" style="color:#aaa">← رجوع للموقع</a>
+
+  <div id="loginBox" class="card">
+    <input id="email" type="email" placeholder="الإيميل">
+    <input id="pass" type="password" placeholder="كلمة السر">
+    <button class="main" id="loginBtn">دخول</button>
+    <div id="err" style="margin-top:8px;color:#ff6b6b"></div>
+  </div>
+
+  <div id="panel" style="display:none">
+    <button class="gray" id="logoutBtn">خروج</button>
+
+    <div class="card">
+      <h3>🛠️ وضع الصيانة</h3>
+      <div id="mtStatus" class="tag">...</div>
+      <input id="mtMsg" placeholder="رسالة تظهر للزوار (اختياري)" maxlength="120">
+      <button class="main" id="mtBtn">...</button>
+    </div>
+
+    <div class="card" style="text-align:center">
+      <h3>📲 دعوة أعضاء (للقائد فقط)</h3>
+      <div id="qrcode" style="display:inline-block;background:#fff;padding:10px;border-radius:12px"></div>
+      <div class="row">
+        <button class="main" id="shareBtn">🔗 مشاركة</button>
+        <button class="ok" id="copyBtn">📋 نسخ</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🏆 تحدي الموسم</h3>
+      <input id="seasonName" placeholder="اسم الموسم (مثال: الموسم 5)" maxlength="40">
+      <button class="main" id="seasonBtn">بدء موسم جديد (يصفّر الرتب)</button>
+      <div class="tag" style="margin-top:8px">غيّر رتبة كل عضو من قائمة الأعضاء تحت</div>
+    </div>
+
+    <h3 style="margin-top:20px">⏳ طلبات جديدة</h3><div id="pending"></div>
+    <h3 style="margin-top:20px">✅ الأعضاء المقبولين</h3><div id="accepted"></div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+  // ===== ضع إعدادات Firebase حقتك هنا (مرة وحدة بس) =====
+  var firebaseConfig = {
+    apiKey: "ضع_القيمة_هنا",
+    authDomain: "ضع_القيمة_هنا",
+    projectId: "ضع_القيمة_هنا",
+    appId: "ضع_القيمة_هنا"
+  };
+  var SITE_URL = "https://jaberjaber85609-ux.github.io/JABER-MOMOSHIKI-/";
+  var INVITE_TEXT = "انضم لطاقمنا في ون بيس باونتي رش! سجّل من هنا:";
+  // =======================================================
+
+  firebase.initializeApp(firebaseConfig);
+  var db = firebase.firestore();
+  var auth = firebase.auth();
+  var siteRef = db.collection("settings").doc("site");
+  var RANKS = ["—", "C", "B", "A", "S", "SS"];
+  var ORDER = { "SS": 5, "S": 4, "A": 3, "B": 2, "C": 1, "—": 0 };
+  var site = {}, lb = {}, lastSnap = null, unsubReq = null, unsubLb = null;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
+
+  // ---------- التنقل بين الموقع واللوحة ----------
+  function route() {
+    var isAdm = location.hash === "#admin";
+    $("pub").style.display = isAdm ? "none" : "block";
+    $("adm").style.display = isAdm ? "block" : "none";
+    applyMaint();
+  }
+  window.addEventListener("hashchange", route);
+
+  // ---------- الصيانة ----------
+  function applyMaint() {
+    var show = !!site.maintenance && location.hash !== "#admin";
+    $("maint").style.display = show ? "flex" : "none";
+    document.body.style.overflow = show ? "hidden" : "";
+  }
+  siteRef.onSnapshot(function (doc) {
+    site = doc.exists ? doc.data() : {};
+    $("maintMsg").textContent = site.message || "نجري بعض التعديلات، ارجع بعد شوي ⚡";
+    $("season").textContent = site.season || "الموسم الحالي";
+    $("mtStatus").textContent = site.maintenance ? "🔴 الصيانة شغالة، الزوار يشوفون رسالة الصيانة" : "🟢 الموقع شغال طبيعي";
+    $("mtBtn").textContent = site.maintenance ? "إيقاف الصيانة" : "تشغيل الصيانة";
+    if (site.message && !$("mtMsg").value) $("mtMsg").value = site.message;
+    applyMaint();
+  }, function () {});
+
+  $("mtBtn").onclick = function () {
+    siteRef.set({ maintenance: !site.maintenance, message: $("mtMsg").value.trim() }, { merge: true });
+  };
+
+  // ---------- طلب الانضمام ----------
+  $("sendBtn").onclick = function () {
+    var btn = this, msg = $("msg");
+    var name = $("name").value.trim(), gameId = $("gameId").value.trim();
+    if (!name || !gameId) { msg.textContent = "عبّي الاسم والآي دي"; return; }
+    btn.disabled = true;
+    db.collection("requests").add({
+      name: name, gameId: gameId, status: "pending",
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    }).then(function () {
+      msg.textContent = "✅ وصل طلبك للقائد، انتظر الرد";
+      $("name").value = ""; $("gameId").value = "";
+    }).catch(function () {
+      msg.textContent = "❌ صار خطأ، حاول مرة ثانية";
+    }).finally(function () { btn.disabled = false; });
+  };
+
+  // ---------- لوحة التحدي (عامة) ----------
+  db.collection("leaderboard").onSnapshot(function (snap) {
+    var arr = [];
+    snap.forEach(function (d) { arr.push(d.data()); });
+    arr.sort(function (a, b) { return (ORDER[b.rank] || 0) - (ORDER[a.rank] || 0); });
+    var done = arr.filter(function (m) { return m.rank === "SS"; }).length;
+    var pct = arr.length ? Math.round(done / arr.length * 100) : 0;
+    $("fill").style.width = pct + "%";
+    $("cnt").textContent = "👑 " + done + " من " + arr.length + " وصلوا SS (" + pct + "%)";
+    var list = $("lbList");
+    list.innerHTML = "";
+    if (!arr.length) { list.textContent = "ما فيه أعضاء بعد"; return; }
+    arr.forEach(function (m, i) {
+      var r = document.createElement("div");
+      r.className = "lb" + (m.rank === "SS" ? " ss" : "");
+      r.innerHTML = "<div class='pos'>" + (i + 1) + "</div><div class='nm'>" + (m.rank === "SS" ? "👑 " : "") + esc(m.name) + "</div><div class='rk'>" + esc(m.rank || "—") + "</div>";
+      list.appendChild(r);
+    });
+  }, function () { $("lbList").textContent = "تعذر التحميل"; });
+
+  // ---------- الملصقات ----------
+  var STICKERS = ["🏴‍☠️","⚓","👒","🍖","🌊","🦜","🧭","💎","⭐","🔥","🐙","🐳","🌴","⚡","🗺️","🍊","🐚","🦀","🐠","🏝️","🥳","😎","🤩","😹","🥰","🫡","💪","👑","🏆","🎉","💥","🌈","🍀","🎯","🛡️","⚔️"];
+  STICKERS.forEach(function (s) {
+    var b = document.createElement("button");
+    b.className = "stk"; b.textContent = s;
+    b.onclick = function (e) {
+      var p = document.createElement("div");
+      p.className = "stk-pop"; p.textContent = s;
+      p.style.left = (e.clientX - 20) + "px"; p.style.top = (e.clientY - 20) + "px";
+      document.body.appendChild(p);
+      setTimeout(function () { p.remove(); }, 1200);
+    };
+    $("stk-grid").appendChild(b);
+  });
+  var DECOR = ["🏴‍☠️","⚓","🌊","⭐","🦜","💎"];
+  var SPOTS = [["6%","12%"],["90%","20%"],["8%","70%"],["88%","78%"],["50%","92%"],["46%","4%"]];
+  DECOR.forEach(function (s, i) {
+    var d = document.createElement("div");
+    d.className = "stk-float"; d.textContent = s;
+    d.style.left = SPOTS[i][0]; d.style.top = SPOTS[i][1];
+    d.style.animationDelay = (i * 0.7) + "s";
+    document.body.appendChild(d);
+  });
+
+  // ---------- لوحة القائد ----------
+  new QRCode($("qrcode"), { text: SITE_URL, width: 180, height: 180, correctLevel: QRCode.CorrectLevel.H });
+  $("shareBtn").onclick = function () {
+    if (navigator.share) navigator.share({ title: "طاقم الأساطير", text: INVITE_TEXT, url: SITE_URL }).catch(function () {});
+    else window.open("https://wa.me/?text=" + encodeURIComponent(INVITE_TEXT + " " + SITE_URL), "_blank");
+  };
+  $("copyBtn").onclick = function () {
+    var b = this;
+    if (navigator.clipboard) navigator.clipboard.writeText(SITE_URL).then(function () { b.textContent = "✅ تم"; setTimeout(function () { b.textContent = "📋 نسخ"; }, 1500); });
+  };
+
+  $("loginBtn").onclick = function () {
+    auth.signInWithEmailAndPassword($("email").value.trim(), $("pass").value)
+      .catch(function () { $("err").textContent = "الإيميل أو كلمة السر غلط"; });
+  };
+  $("logoutBtn").onclick = function () { auth.signOut(); };
+
+  $("seasonBtn").onclick = function () {
+    var name = $("seasonName").value.trim();
+    if (!name) { alert("اكتب اسم الموسم"); return; }
+    if (!confirm("بدء " + name + " وتصفير كل الرتب؟")) return;
+    siteRef.set({ season: name }, { merge: true });
+    db.collection("leaderboard").get().then(function (s) {
+      var batch = db.batch();
+      s.forEach(function (d) { batch.update(d.ref, { rank: "—" }); });
+      return batch.commit();
+    });
+  };
+
+  auth.onAuthStateChanged(function (user) {
+    $("loginBox").style.display = user ? "none" : "block";
+    $("panel").style.display = user ? "block" : "none";
+    if (unsubReq) { unsubReq(); unsubReq = null; }
+    if (unsubLb) { unsubLb(); unsubLb = null; }
+    if (user) {
+      unsubLb = db.collection("leaderboard").onSnapshot(function (s) {
+        lb = {};
+        s.forEach(function (d) { lb[d.id] = d.data().rank; });
+        if (lastSnap) render(lastSnap);
+      }, function () {});
+      unsubReq = db.collection("requests").orderBy("createdAt", "desc").onSnapshot(render, function () {
+        $("pending").textContent = "ما عندك صلاحية";
+      });
+    }
+  });
+
+  function render(snap) {
+    lastSnap = snap;
+    var p = $("pending"), a = $("accepted");
+    p.innerHTML = ""; a.innerHTML = "";
+    snap.forEach(function (doc) {
+      var d = doc.data();
+      if (d.status === "rejected") return;
+      var el = document.createElement("div");
+      el.className = "card";
+      el.innerHTML = "<b>" + esc(d.name) + "</b><div class='tag'>ID: " + esc(d.gameId) + "</div>";
+      if (d.status === "pending") {
+        el.innerHTML += "<div class='row'><button class='ok'>قبول ✅</button><button class='no'>رفض ❌</button></div>";
+        el.querySelector(".ok").onclick = function () {
+          doc.ref.update({ status: "accepted" }).then(function () {
+            return db.collection("leaderboard").doc(doc.id).set({ name: d.name, rank: "—" });
+          });
+        };
+        el.querySelector(".no").onclick = function () { doc.ref.update({ status: "rejected" }); };
+        p.appendChild(el);
+      } else {
+        var cur = lb[doc.id] || "—";
+        var opts = RANKS.map(function (r) { return "<option" + (r === cur ? " selected" : "") + ">" + r + "</option>"; }).join("");
+        el.innerHTML += "<div class='row'><select class='rk2'>" + opts + "</select><button class='no'>إزالة</button></div>";
+        el.querySelector(".rk2").onchange = function () {
+          db.collection("leaderboard").doc(doc.id).set({ name: d.name, rank: this.value }, { merge: true });
+        };
+        el.querySelector(".no").onclick = function () {
+          doc.ref.delete();
+          db.collection("leaderboard").doc(doc.id).delete();
+        };
+        a.appendChild(el);
+      }
+    });
+    if (!p.children.length) p.textContent = "ما فيه طلبات";
+    if (!a.children.length) a.textContent = "لا أحد بعد";
+  }
+
+  route();
+</script>
+</body>
+</html>
