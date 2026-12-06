@@ -610,76 +610,196 @@ function openNews(kind){
   }, 1000);
 })();
 </script>
-<style>
-#rulesBox .rw{background:#14141f;border:1px solid #3a3320;border-radius:12px;padding:10px 12px;margin:8px 0;line-height:1.7;font-size:15px}
-#rulesBox .rt{flex:1;padding:10px;border:0;border-radius:10px;background:#2a2418;color:#f4b400;font-size:15px}
-#rulesBox .rt.on{background:#f4b400;color:#000}
-#rulesBox .rbtn{display:block;width:100%;padding:12px;border:0;border-radius:12px;background:#f4b400;color:#000;font-size:17px;margin-top:10px}
-#rulesBox .rbtn:disabled{opacity:.4}
-</style>
-<button id="infoBtn" style="position:fixed;left:66px;bottom:12px;z-index:9999;width:46px;height:46px;border-radius:50%;border:0;background:#f4b400;color:#000;font-size:22px">ℹ️</button>
-<div id="rulesBox" style="display:none;position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.94);overflow:auto;padding:14px;direction:rtl;color:#fff">
-  <div style="max-width:520px;margin:auto">
-    <h2 style="color:#f4b400;text-align:center;margin:6px 0">☠ طاقم الأساطير</h2>
-    <p style="text-align:center;opacity:.8;margin:0 0 10px">One Piece Bounty Rush</p>
-    <div style="display:flex;gap:8px;margin-bottom:6px">
-      <button class="rt" id="rbT1">📜 القواعد</button>
-      <button class="rt" id="rbT2">📖 شرح الموقع</button>
-    </div>
-    <div id="rbBody"></div>
-    <div id="rbFoot"></div>
-  </div>
-</div>
 <script>
-(() => {
-  const KEY = "opbr_rules_v1";
-  const RULES = [
-    "الاحترام أولًا: ممنوع السب والشتم والإساءة لأي عضو في الشات أو الموقع.",
-    "اكتب بياناتك الصحيحة: اسم العضو و Game ID ومستواك كما هي في اللعبة.",
-    "الحد الأقصى للطاقم 20 عضوًا، والقبول بيد القائد فقط.",
-    "الالتزام بالفعاليات والتحديات التي يعلنها القائد.",
-    "ممنوع نشر الروابط أو الإعلانات أو الدعوات لطواقم ثانية بدون إذن القائد.",
-    "ممنوع التكرار والإزعاج في الشات (سبام).",
-    "الأخبار والفعاليات وإدارة الأعضاء من صلاحية القائد فقط.",
-    "القائد له الحق في إزالة أي عضو يخالف القواعد."
-  ];
-  const GUIDE = [
-    ["🏠 الرئيسية", "تعرض مستوى الطاقم وعدد الأعضاء وهدفنا القادم، مع لوحة التحكم."],
-    ["👥 أعضاء الطاقم", "قائمة اللاعبين مع المستوى والدعم والرتبة والقوة، ويمكن ترتيبها حسب الاسم أو المستوى أو الدعم."],
-    ["▤ الأخبار", "أخبار الطاقم والتحديثات المهمة. القائد هو الذي ينشرها."],
-    ["🏆 الفعاليات", "الفعاليات القادمة للطاقم وتواريخها."],
-    ["💬 الشات الجماعي", "دردشة للأعضاء لتبادل الأحاديث والملصقات."],
-    ["📊 إحصائيات الطاقم", "عدد الأعضاء النشطين، ومتوسط المستوى، وأعلى لاعب، وإجمالي القوة."],
-    ["📈 إحصائيات اللعبة", "متوسط الدعم وأعلى رتبة وتوب الشخصيات."],
-    ["👥 طلبات الانضمام", "من يريد الدخول للطاقم يرسل طلبه، والقائد يراجعه ويقبله."],
-    ["📲 دعوة الأصدقاء", "امسح الباركود أو شارك الرابط لدعوة لاعبين جدد."],
-    ["🎨 الخلفيات", "للقائد فقط: تغيير خلفية الموقع وخلفية البروفايل."]
-  ];
-  const $ = id => document.getElementById(id);
-  const ok = () => { try { return localStorage.getItem(KEY) === "1"; } catch (e) { return false; } };
-  const save = () => { try { localStorage.setItem(KEY, "1"); } catch (e) {} };
-  let tab = "rules";
+(function () {
+  var KEY = "opbr_rules_ok", G = "#f4b400";
+  var DATA = {
+    ver: "1",
+    rules: [
+      "🤝 السلوك والاحترام",
+      "الاحترام واجب لكل أعضاء الطاقم، ويمنع السب والتنمر والسخرية من أي لاعب.",
+      "يمنع الكلام في الدين أو السياسة أو أي موضوع يثير الخلاف.",
+      "أي مشكلة ترفع للقائد ولا تحل بالإساءة.",
+      "",
+      "👥 العضوية والبيانات",
+      "الحد الأقصى للطاقم 20 عضوًا، والقبول بيد القائد فقط.",
+      "اكتب بياناتك الصحيحة: اسم العضو و Game ID والمستوى والرتبة كما هي في اللعبة.",
+      "ممنوع انتحال اسم أو Game ID لاعب آخر.",
+      "حدّث بياناتك عند تغير مستواك أو رتبتك.",
+      "",
+      "💬 الشات",
+      "ممنوع تكرار الرسائل أو الإزعاج (سبام).",
+      "ممنوع نشر الروابط أو الإعلانات أو الدعوة لطواقم ثانية بدون إذن القائد.",
+      "ممنوع نشر معلومات شخصية لك أو لغيرك.",
+      "",
+      "🏆 الفعاليات والتحديات",
+      "الالتزام بمواعيد الفعاليات التي يعلنها القائد.",
+      "من لا يستطيع الحضور يبلغ القائد قبلها.",
+      "التنافس بروح رياضية، والغش في النتائج ممنوع.",
+      "",
+      "👑 صلاحيات القائد",
+      "نشر الأخبار والفعاليات وقبول الطلبات من صلاحية القائد فقط.",
+      "للقائد حق تحذير العضو المخالف أو إزالته، وقراره نهائي.",
+      "",
+      "🔒 الموقع",
+      "ممنوع محاولة اختراق الموقع أو العبث بالبيانات.",
+      "ممنوع مشاركة بيانات دخولك مع غيرك."
+    ].join("\n"),
+    guide: [
+      "🔑 الدخول | يدخل العضو باسمه و Game ID المسجلين في الطاقم.",
+      "🏠 الرئيسية | مستوى الطاقم وعدد الأعضاء وهدفنا القادم ولوحة التحكم.",
+      "👥 أعضاء الطاقم | بطاقة لكل لاعب فيها المستوى والدعم والرتبة والقوة، ويمكن ترتيبها.",
+      "▤ الأخبار | أخبار الطاقم والتحديثات، وينشرها القائد.",
+      "🗓 الفعاليات | الفعاليات القادمة ومواعيدها.",
+      "💬 الشات الجماعي | دردشة للأعضاء لتبادل الأحاديث والملصقات.",
+      "📊 إحصائيات الطاقم | الأعضاء النشطين ومتوسط المستوى وأعلى لاعب وإجمالي القوة.",
+      "📈 إحصائيات اللعبة | متوسط الدعم وأعلى رتبة وتوب الشخصيات.",
+      "📝 طلبات الانضمام | ترسل طلبك والقائد يقبله أو يرفضه.",
+      "📲 دعوة الأصدقاء | شارك الرابط أو الباركود لدعوة لاعبين جدد.",
+      "🎨 الخلفيات | للقائد فقط: تغيير خلفية الموقع والبروفايل."
+    ].join("\n"),
+    faq: [
+      "كيف أنضم للطاقم؟ | أرسل طلب انضمام ببياناتك الصحيحة وانتظر موافقة القائد.",
+      "كيف أحدّث مستواي؟ | تواصل مع القائد ليحدّث بياناتك.",
+      "كيف أدعو صديقي؟ | من قسم دعوة الأصدقاء، شارك الرابط أو الباركود.",
+      "كيف أرجع لقراءة القواعد؟ | اضغط زر ℹ️ أسفل الشاشة."
+    ].join("\n")
+  };
+  var tab = "rules";
+
+  function mk(tag, css, txt) {
+    var e = document.createElement(tag);
+    if (css) e.style.cssText = css;
+    if (txt != null) e.textContent = txt;
+    return e;
+  }
+  function lead() { try { return typeof isLeader === "function" && isLeader(); } catch (e) { return false; } }
+  function accepted() { try { return localStorage.getItem(KEY) === DATA.ver; } catch (e) { return false; } }
+  function accept() { try { localStorage.setItem(KEY, DATA.ver); } catch (e) {} }
+  function card() { return mk("div", "background:#14141f;border:1px solid #3a3320;border-radius:12px;padding:10px 12px;margin:10px 0;line-height:1.8;font-size:15px"); }
+  function parseRules(t) {
+    return String(t).split(/\n\s*\n/).map(function (s) {
+      var l = s.split("\n").map(function (x) { return x.trim(); }).filter(Boolean);
+      return [l[0] || "", l.slice(1)];
+    }).filter(function (x) { return x[0]; });
+  }
+  function parsePairs(t) {
+    return String(t).split("\n").map(function (s) {
+      var i = s.indexOf("|");
+      return i < 0 ? null : [s.slice(0, i).trim(), s.slice(i + 1).trim()];
+    }).filter(Boolean);
+  }
+
+  var box = mk("div", "display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483647;background:rgba(0,0,0,.95);overflow:auto;-webkit-overflow-scrolling:touch;padding:14px;direction:rtl;color:#fff;box-sizing:border-box");
+  var wrap = mk("div", "max-width:520px;margin:0 auto;padding-bottom:30px");
+  var tabs = mk("div", "display:flex;gap:6px;margin-bottom:8px");
+  var body = mk("div"), foot = mk("div"), btns = {};
+  wrap.appendChild(mk("h2", "color:" + G + ";text-align:center;margin:6px 0", "☠ طاقم الأساطير"));
+  wrap.appendChild(mk("p", "text-align:center;opacity:.8;margin:0 0 12px", "One Piece Bounty Rush"));
+  [["rules", "📜 القواعد"], ["guide", "📖 الشرح"], ["faq", "❓ أسئلة"]].forEach(function (t) {
+    var b = mk("button", "", t[1]);
+    b.onclick = function () { tab = t[0]; render(); box.scrollTop = 0; };
+    btns[t[0]] = b; tabs.appendChild(b);
+  });
+  wrap.appendChild(tabs); wrap.appendChild(body); wrap.appendChild(foot); box.appendChild(wrap);
+
+  var info = mk("button", "position:fixed;left:66px;bottom:12px;z-index:2147483646;width:46px;height:46px;border-radius:50%;border:0;background:" + G + ";color:#000;font-size:22px", "ℹ️");
+  function openBox() { render(); box.style.display = "block"; box.scrollTop = 0; }
+  function closeBox() { box.style.display = "none"; }
+  info.onclick = openBox;
+
+  function editMode() {
+    tabs.style.display = "none"; body.innerHTML = ""; foot.innerHTML = "";
+    var ta = {};
+    [["rules", "📜 القواعد: كل قسم يفصله سطر فارغ، وأول سطر فيه هو عنوان القسم", 10],
+     ["guide", "📖 الشرح: كل سطر بهذا الشكل: العنوان | الشرح", 9],
+     ["faq", "❓ الأسئلة: كل سطر بهذا الشكل: السؤال | الجواب", 6]].forEach(function (x) {
+      body.appendChild(mk("div", "margin-top:12px;color:" + G + ";font-size:14px", x[1]));
+      var t = document.createElement("textarea");
+      t.rows = x[2]; t.value = DATA[x[0]];
+      t.style.cssText = "width:100%;box-sizing:border-box;margin-top:4px;padding:9px;border-radius:10px;border:1px solid #444;background:#0b0b12;color:#fff;font-size:14px;direction:rtl;line-height:1.7";
+      ta[x[0]] = t; body.appendChild(t);
+    });
+    var lab = mk("label", "display:block;margin-top:14px;font-size:15px");
+    var chk = document.createElement("input");
+    chk.type = "checkbox"; chk.style.cssText = "margin-left:8px;width:18px;height:18px;vertical-align:middle";
+    lab.appendChild(chk); lab.appendChild(document.createTextNode("إعادة طلب الموافقة من الجميع"));
+    var css = "display:block;width:100%;padding:13px;border:0;border-radius:12px;font-size:17px;margin-top:10px;";
+    var save = mk("button", css + "background:" + G + ";color:#000", "💾 حفظ");
+    var cancel = mk("button", css + "background:#2a2418;color:" + G, "إلغاء");
+    save.onclick = function () {
+      save.disabled = true; save.textContent = "جاري الحفظ...";
+      api("/rules", { method: "POST", headers: hdr(), body: JSON.stringify({ rules: ta.rules.value, guide: ta.guide.value, faq: ta.faq.value, reset: chk.checked }) })
+        .then(function (r) {
+          DATA.rules = ta.rules.value; DATA.guide = ta.guide.value; DATA.faq = ta.faq.value;
+          if (r && r.ver) DATA.ver = String(r.ver);
+          accept(); tabs.style.display = "flex"; render(); alert("تم الحفظ ✅");
+        })
+        .catch(function () { save.disabled = false; save.textContent = "💾 حفظ"; alert("تعذر الحفظ، تأكد أنك مسجل دخول كقائد."); });
+    };
+    cancel.onclick = function () { tabs.style.display = "flex"; render(); };
+    foot.appendChild(lab); foot.appendChild(save); foot.appendChild(cancel);
+  }
 
   function render() {
-    $("rbBody").innerHTML = tab === "rules"
-      ? RULES.map((r, i) => `<div class="rw"><b>${i + 1}.</b> ${r}</div>`).join("")
-      : GUIDE.map(g => `<div class="rw"><b>${g[0]}</b><br><small style="opacity:.85">${g[1]}</small></div>`).join("");
-    $("rbT1").className = "rt" + (tab === "rules" ? " on" : "");
-    $("rbT2").className = "rt" + (tab === "guide" ? " on" : "");
-    if (ok()) {
-      $("rbFoot").innerHTML = '<button class="rbtn" id="rbClose">إغلاق</button>';
-      $("rbClose").onclick = close;
+    tabs.style.display = "flex";
+    for (var k in btns) {
+      var on = k === tab;
+      btns[k].style.cssText = "flex:1;padding:10px 4px;border:0;border-radius:10px;font-size:15px;background:" + (on ? G : "#2a2418") + ";color:" + (on ? "#000" : G);
+    }
+    body.innerHTML = "";
+    if (tab === "rules") {
+      parseRules(DATA.rules).forEach(function (r) {
+        var c = card();
+        c.appendChild(mk("b", "color:" + G + ";font-size:16px", r[0]));
+        r[1].forEach(function (t, i) { c.appendChild(mk("div", "margin-top:4px", (i + 1) + ". " + t)); });
+        body.appendChild(c);
+      });
     } else {
-      $("rbFoot").innerHTML = '<label style="display:block;margin:12px 0 4px"><input type="checkbox" id="rbChk"> قرأت القواعد وأوافق عليها</label><button class="rbtn" id="rbGo" disabled>دخول الموقع</button>';
-      $("rbChk").onchange = () => { $("rbGo").disabled = !$("rbChk").checked; };
-      $("rbGo").onclick = () => { save(); close(); };
+      parsePairs(tab === "guide" ? DATA.guide : DATA.faq).forEach(function (g) {
+        var c = card();
+        c.appendChild(mk("b", "color:" + G + ";font-size:16px", g[0]));
+        c.appendChild(mk("div", "opacity:.9;margin-top:4px", g[1]));
+        body.appendChild(c);
+      });
+    }
+    foot.innerHTML = "";
+    var bc = "display:block;width:100%;padding:13px;border:0;border-radius:12px;background:" + G + ";color:#000;font-size:17px;margin-top:12px";
+    if (accepted()) {
+      var cb = mk("button", bc, "إغلاق"); cb.onclick = closeBox; foot.appendChild(cb);
+    } else {
+      var lab = mk("label", "display:block;margin-top:14px;font-size:15px");
+      var chk = document.createElement("input");
+      chk.type = "checkbox"; chk.style.cssText = "margin-left:8px;width:18px;height:18px;vertical-align:middle";
+      lab.appendChild(chk); lab.appendChild(document.createTextNode("قرأت القواعد وأوافق عليها"));
+      var go = mk("button", bc + ";opacity:.4", "دخول الموقع"); go.disabled = true;
+      chk.onchange = function () { go.disabled = !chk.checked; go.style.opacity = chk.checked ? "1" : ".4"; };
+      go.onclick = function () { accept(); closeBox(); };
+      foot.appendChild(lab); foot.appendChild(go);
+    }
+    if (lead()) {
+      var eb = mk("button", "display:block;width:100%;padding:12px;border:1px solid " + G + ";border-radius:12px;background:transparent;color:" + G + ";font-size:16px;margin-top:12px", "✏️ تعديل القواعد (للقائد)");
+      eb.onclick = editMode; foot.appendChild(eb);
     }
   }
-  function open() { render(); $("rulesBox").style.display = "block"; }
-  function close() { $("rulesBox").style.display = "none"; }
-  $("rbT1").onclick = () => { tab = "rules"; render(); };
-  $("rbT2").onclick = () => { tab = "guide"; render(); };
-  $("infoBtn").onclick = open;
-  if (!ok()) open();
+
+  function load() {
+    try {
+      if (typeof api !== "function") return;
+      api("/rules").then(function (d) {
+        if (d && d.rules) {
+          DATA.rules = d.rules; DATA.guide = d.guide || DATA.guide; DATA.faq = d.faq || DATA.faq;
+          DATA.ver = String(d.ver || "1");
+        }
+        if (box.style.display === "none") { if (!accepted()) openBox(); } else render();
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function mount() {
+    document.body.appendChild(box); document.body.appendChild(info);
+    if (!accepted()) openBox();
+    load();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
 })();
 </script>
