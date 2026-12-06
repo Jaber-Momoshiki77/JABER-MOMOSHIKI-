@@ -37,3 +37,94 @@ nav{display:flex;gap:8px;flex:1;align-items:center;flex-wrap:wrap}nav a,.user{co
 .item .ico{font-size:26px}.item .body{flex:1;min-width:0}.item .body b{display:block;overflow-wrap:anywhere}.item .body small{color:var(--muted)}
 .item .when{font-size:12px;color:var(--gold2);white-space:nowrap;text-align:center}
 .item .del{background:none;border:1px solid #5a2a2a;color:#e88;border-radius:6px;padding:4px 8px}
+.item.past{opacity:.5;border-right-color:#555}
+footer{text-align:center;color:#d9c9a0;padding:20px;text-shadow:0 1px 4px #000}
+dialog{background:#111019;color:white;border:1px solid var(--gold);border-radius:14px;width:min(480px,92vw);padding:20px}dialog::backdrop{background:#000b}
+dialog h2{color:var(--gold);margin-top:0}dialog label{display:block;margin:10px 0 5px}dialog input,dialog select{width:100%;padding:10px;background:#08080d;color:white;border:1px solid #57431e;border-radius:7px}
+.formrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:8px;margin-top:15px;flex-wrap:wrap}
+@media(max-width:1100px){.layout{grid-template-columns:180px minmax(0,1fr)}.right{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}.right .panel{margin:0}.hero{height:210px}}
+@media(max-width:700px){.top{height:auto;position:static;display:block}.logo{margin-bottom:8px}nav{gap:3px}nav a{padding:8px;font-size:12px}.user{display:inline-block;margin-top:8px}.layout{display:flex;flex-direction:column;padding:8px}.side{order:2}.center{order:1}.right{order:3;display:flex;flex-direction:column}.hero{height:160px;padding:15px}.hero p{font-size:14px}.stats{grid-template-columns:repeat(2,1fr)}.member-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.columns{grid-template-columns:1fr}.side .profile{display:flex;align-items:center;gap:12px}.avatar{width:65px;height:65px;font-size:32px;margin:0}.menu{display:grid;grid-template-columns:1fr 1fr;gap:4px}.menu button{font-size:12px}.formrow{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo">☠ ONE PIECE<br><small>BOUNTY RUSH</small></div>
+  <nav><a class="active" href="#home">⌂ الرئيسية</a><a href="#members">👥 أعضاء الطاقم</a><a href="#news">▤ الأخبار</a><a href="#events">🏆 الفعاليات</a><a href="#chat">💬 الشات</a><a onclick="document.getElementById('bgFile').click()">🖼 الخلفية</a><a onclick="resetBg()" title="رجوع للخلفية الافتراضية">↺</a></nav>
+  <div class="user">👑 Jaber Momoshiki<br><small>قائد الطاقم</small></div>
+</header>
+<input type="file" id="bgFile" accept="image/*" hidden onchange="setBg(this.files[0])">
+<div class="layout" id="home">
+<aside class="side">
+  <div class="profile"><div class="avatar">☠</div><div><b>Jaber Momoshiki</b><p style="color:var(--gold);margin:6px 0">👑 قائد الطاقم</p></div></div>
+  <hr style="border-color:#332b20"><p>🏆 مستوى الطاقم: <b>Lv. 1</b></p><p>👥 عدد الأعضاء: <b id="memberCount">0 / 20</b></p><p>⭐ هدفنا القادم: <b>الوصول إلى Lv. 5</b></p>
+  <div class="menu"><button class="active" onclick="scrollTo(0,0)">⌂ لوحة التحكم</button><button onclick="openAdd()">👤 ملفي الشخصي</button><button onclick="alert('طلبات الانضمام ستظهر هنا عند ربط قاعدة بيانات')">👥 طلبات الانضمام</button><button onclick="document.getElementById('bgFile').click()">🖼 تغيير الخلفية</button><button onclick="document.querySelector('#news').scrollIntoView()">▤ الأخبار</button><button onclick="document.querySelector('#events').scrollIntoView()">🏆 الفعاليات</button><button onclick="document.querySelector('#chat').scrollIntoView()">💬 الشات الجماعي</button></div>
+</aside>
+<main class="center">
+<section class="hero"><div><h1>طاقم الأساطير</h1><p>ONE PIECE BOUNTY RUSH</p><p>“معًا نحو القمة ... هدف واحد”</p></div></section>
+<section class="stats"><div class="stat">📊 إحصائيات الطاقم<strong id="activeCount">0</strong><small>أعضاء نشطين</small></div><div class="stat">⭐ متوسط المستوى<strong id="avgLevel">--</strong></div><div class="stat">👑 أعلى لاعب<strong id="topPlayer">--</strong></div><div class="stat">🏆 إجمالي القوة<strong id="totalPower">0</strong></div></section>
+<section class="members" id="members"><div class="section-title"><span>👥 أعضاء الطاقم <span id="countLabel">(0 / 20)</span></span><button class="goldbtn" onclick="openAdd()">＋ إضافة عضو</button></div><div class="section-title" style="border:0;color:#ddd">الترتيب حسب: <select id="sort" onchange="renderMembers()" style="background:#111;color:white;border:1px solid #6b4c1b;padding:7px;border-radius:6px"><option value="name">الاسم</option><option value="level">المستوى</option><option value="support">الدعم</option></select></div><div class="member-grid" id="memberGrid"></div></section>
+<div class="columns">
+<section class="panel" id="news"><div class="section-title">📢 أخبار الطاقم <button class="goldbtn" onclick="openNews()">＋ إضافة خبر</button></div><div class="list" id="newsList"></div></section>
+<section class="panel" id="events"><div class="section-title">🗓 الفعاليات القادمة <button class="goldbtn" onclick="openEvent()">＋ إضافة فعالية</button></div><div class="list" id="eventList"></div></section>
+</div>
+</main>
+<aside class="right">
+<section class="panel" id="chat"><div class="section-title">💬 الشات الجماعي</div><div class="chatbody"><div class="chatwelcome">👒<h3>مرحبًا بكم في شات الطاقم!</h3><p>تواصلوا مع بعض وتبادلوا الأحاديث والملصقات 😊</p></div><div class="chatmessages" id="messages"></div><form class="chatform" onsubmit="sendMessage(event)"><input id="message" placeholder="اكتب رسالتك هنا..." maxlength="300"><button class="goldbtn">➤</button></form><div style="display:flex;gap:5px;margin-top:8px"><button class="goldbtn" onclick="sticker('🏴‍☠️')">🏴‍☠️</button><button class="goldbtn" onclick="sticker('👒')">👒</button><button class="goldbtn" onclick="sticker('🍖')">🍖</button><button class="goldbtn" onclick="sticker('😂')">😂</button><button class="goldbtn" onclick="sticker('🔥')">🔥</button></div></div></section>
+<section class="panel"><div class="section-title">📈 إحصائيات اللعبة</div><div class="empty">متوسط الدعم <h2 id="supportAvg">0%</h2>أعلى رتبة <h2 style="color:#ff69c9">SS+</h2></div></section>
+<section class="panel"><div class="section-title">👑 توب الشخصيات</div><div class="tops"><span>👒</span><span>⚔️</span><span>🍳</span><span>🔥</span></div><div class="empty">أضف أو حدّث الشخصيات المميزة من لوحة الإدارة.</div></section>
+</aside>
+</div>
+<footer>طاقم الأساطير • One Piece Bounty Rush</footer>
+
+<dialog id="memberDialog"><form id="memberForm" onsubmit="saveMember(event)"><h2>إضافة عضو للطاقم</h2><label>اسم العضو</label><input id="mName" required maxlength="40"><div class="formrow"><div><label>اسم اللعبة (In-Game Name)</label><input id="mGame" required maxlength="40"></div><div><label>Game ID</label><input id="mId" required maxlength="40"></div></div><div class="formrow"><div><label>المستوى</label><input id="mLevel" type="number" min="1" max="100" value="1" required></div><div><label>رتبة الهايبر</label><select id="mRank"><option>S</option><option>S+</option><option>SS</option><option>SS+</option></select></div></div><div class="formrow"><div><label>الدعم %</label><input id="mSupport" type="number" min="0" max="300" value="0"></div><div><label>قوة العضو</label><input id="mPower" type="number" min="0" value="0"></div></div><label>الشخصيات الرئيسية</label><input id="mMain" placeholder="مثال: لوفي، زورو"><div class="actions"><button class="goldbtn" type="submit">حفظ العضو</button><button type="button" onclick="closeDialog()">إلغاء</button></div></form></dialog>
+
+<dialog id="eventDialog"><form onsubmit="saveEvent(event)"><h2>إضافة فعالية</h2><label>اسم الفعالية</label><input id="eTitle" required maxlength="60"><div class="formrow"><div><label>التاريخ</label><input id="eDate" type="date" required></div><div><label>الوقت</label><input id="eTime" type="time" value="21:00"></div></div><label>النوع</label><select id="eType"><option value="raid">⚔️ غارة</option><option value="pvp">🏆 بطولة / PvP</option><option value="recruit">🎫 سحب / تجنيد</option><option value="meet">🗣 اجتماع</option><option value="fun">🎉 ترفيه</option></select><div class="actions"><button class="goldbtn" type="submit">حفظ الفعالية</button><button type="button" onclick="document.getElementById('eventDialog').close()">إلغاء</button></div></form></dialog>
+
+<dialog id="newsDialog"><form onsubmit="saveNews(event)"><h2>إضافة خبر</h2><label>نص الخبر</label><input id="nText" required maxlength="200"><div class="actions"><button class="goldbtn" type="submit">نشر الخبر</button><button type="button" onclick="document.getElementById('newsDialog').close()">إلغاء</button></div></form></dialog>
+
+<script>
+const STORE='opbr_crew_members_v1',EVS='opbr_crew_events_v1',NWS='opbr_crew_news_v1',BG='opbr_crew_bg_v1';
+function load(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v||d}catch(e){return d}}
+function put(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+let members=load(STORE,[]);
+function save(){put(STORE,members)}
+const T={raid:['⚔️','غارة'],pvp:['🏆','بطولة'],recruit:['🎫','سحب'],meet:['🗣','اجتماع'],fun:['🎉','ترفيه']};
+function dayStr(n){const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+/* فعاليات جاهزة تظهر أول مرة، وتقدر تحذفها أو تضيف عليها */
+let events=load(EVS,null)||[
+ {id:1,title:'غارة الطاقم الأسبوعية',date:dayStr(1),time:'21:00',type:'raid'},
+ {id:2,title:'بطولة الطاقم الداخلية (PvP)',date:dayStr(3),time:'20:30',type:'pvp'},
+ {id:3,title:'ليلة السحب الجماعي',date:dayStr(5),time:'22:00',type:'recruit'},
+ {id:4,title:'تحدي رفع المستوى: أعلى تقدم يفوز',date:dayStr(7),time:'18:00',type:'fun'},
+ {id:5,title:'اجتماع القائد وتوزيع المهام',date:dayStr(9),time:'21:30',type:'meet'},
+ {id:6,title:'غارة الزعيم الأسطوري',date:dayStr(12),time:'21:00',type:'raid'},
+ {id:7,title:'مسابقة أفضل فريق هايبر',date:dayStr(15),time:'20:00',type:'pvp'},
+ {id:8,title:'سهرة الطاقم والشات الصوتي',date:dayStr(18),time:'23:00',type:'fun'}];
+let news=load(NWS,null)||[{id:1,text:'تم افتتاح موقع طاقم الأساطير، أهلًا بالجميع!',date:dayStr(0)},{id:2,text:'التسجيل مفتوح لأول 20 عضوًا، سجّل بياناتك الآن.',date:dayStr(0)}];
+function fmtDate(d){try{return new Date(d+'T00:00').toLocaleDateString('ar',{weekday:'long',day:'numeric',month:'long'})}catch(e){return d}}
+function renderEvents(){const box=document.getElementById('eventList');events.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ if(!events.length){box.innerHTML='<div class="empty">لا توجد فعاليات حاليًا</div>';return}
+ box.innerHTML=events.map(e=>{const t=T[e.type]||T.fun,ms=new Date(e.date+'T'+(e.time||'00:00'))-Date.now(),past=ms<0,days=Math.ceil(ms/864e5);
+  const when=past?'انتهت':(days<=0?'اليوم':days===1?'غدًا':'بعد '+days+' أيام');
+  return `<div class="item${past?' past':''}"><span class="ico">${t[0]}</span><div class="body"><b>${escapeHtml(e.title)}</b><small>${fmtDate(e.date)} • ${escapeHtml(e.time||'')} • ${t[1]}</small></div><div class="when">${when}</div><button class="del" onclick="delEvent(${e.id})" aria-label="حذف">✕</button></div>`}).join('')}
+function renderNews(){const box=document.getElementById('newsList');
+ if(!news.length){box.innerHTML='<div class="empty">لا توجد أخبار حاليًا</div>';return}
+ box.innerHTML=[...news].reverse().map(n=>`<div class="item"><span class="ico">📢</span><div class="body"><b>${escapeHtml(n.text)}</b><small>${fmtDate(n.date)}</small></div><button class="del" onclick="delNews(${n.id})" aria-label="حذف">✕</button></div>`).join('')}
+function openEvent(){document.getElementById('eDate').value=dayStr(1);document.getElementById('eventDialog').showModal()}
+function saveEvent(e){e.preventDefault();events.push({id:Date.now(),title:eTitle.value.trim(),date:eDate.value,time:eTime.value,type:eType.value});put(EVS,events);eTitle.value='';renderEvents();document.getElementById('eventDialog').close()}
+function delEvent(id){events=events.filter(x=>x.id!==id);put(EVS,events);renderEvents()}
+function openNews(){document.getElementById('newsDialog').showModal()}
+function saveNews(e){e.preventDefault();news.push({id:Date.now(),text:nText.value.trim(),date:dayStr(0)});put(NWS,news);nText.value='';renderNews();document.getElementById('newsDialog').close()}
+function delNews(id){news=news.filter(x=>x.id!==id);put(NWS,news);renderNews()}
+
+/* الخلفية: اختر صورة لوفي جوي بوي من جهازك وتنحفظ تلقائيًا */
+function applyBg(u){const r=document.documentElement.style;u?r.setProperty('--bg-img',`url("${u}")`):r.removeProperty('--bg-img')}
+function setBg(file){if(!file)return;const fr=new FileReader();fr.onload=()=>{const img=new Image();img.onload=()=>{const s=Math.min(1,1600/img.width),c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',.78);try{localStorage.setItem(BG,u)}catch(e){alert('الصورة كبيرة، جرّب صورة أصغر')}applyBg(u)};img.src=fr.result};fr.readAsDataURL(file)}
+function resetBg(){try{localStorage.removeItem(BG)}catch(e){}applyBg('')}
+try{applyBg(localStorage.getItem(BG))}catch(e){}
+
+function renderMembers(){const grid=document.getElementById('memberGrid');grid.innerHTML='';let list=[...members];const sort=document.getElementById('sort').value;if(sort==='level')list.sort((a,b)=>b.level-a.level);else if(sort==='support')list.sort((a,b)=>b.support-a.support);else list.sort((a,b)=>a.name.localeCompare(b.name,'ar'));for(let i=0;i<20;i++){const m=list[i];const b=document.createElement('button');b.className='slot'+(m?' filled':'');b.innerHTML=m?`<span class="plus">👤</span><b>${escapeHtml(m.name)}</b><small>Lv. ${m.level} • ${escapeHtml(m.rank)}</small>`:'<span class="plus">＋</span><small>مركز شاغر</small>';if(!m)b.onclick=()=>openAdd();else b.onclick=()=>{if(confirm(`${m.name}\nاللعبة: ${m.game}\nID: ${m.id}\nالمستوى: ${m.level}\nالدعم: ${m.support}%\n\nحذف هذا العضو؟`)){members=members.filter(x=>x.id!==m.id);save();renderMembers()}};grid.appendChild(b)}document.getElementById('memberCount').textContent=members.length+' / 20';document.getElementById('countLabel').textContent='('+members.length+' / 20)';document.getElementById('activeCount').textContent=members.length;document.getElementById('avgLevel').textContent=members.length?(members.reduce((s,m)=>s+m.level,0)/members.length).toFixed(1):'--';document.getElementById('topPlayer').textContent=members.length?members.reduce((a,b)=>a.level>b.level?a:b).name:'--';document.getElementById('totalPower').textContent=members.reduce((s,m)=>s+m.power,0).toLocaleString();document.getElementById('supportAvg').textContent=(members.length?members.reduce((s,m)=>s+m.support,0)/members.length:0).toFixed(1)+'%'}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function openAdd(){if(members.length>=20){alert('اكتمل عدد الطاقم: 20 عضوًا');return}document.getElementById('memberForm').reset();document.getElementById('memberDialog').showModal()}
+function closeDialog(){document.getElementById('memberDialog').close()}
+function saveMember(e){e.preventDefault();if(members.length>=20)return alert('الطاقم مكتمل');const id=document.getElementById('mId').v
