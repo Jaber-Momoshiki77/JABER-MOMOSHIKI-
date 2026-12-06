@@ -498,3 +498,22 @@ async function loadNews(){try{newsData=await api('/news');drawNews()}catch(e){}}
 const _enter3=enter;enter=function(){_enter3();loadNews()};
 loadNews();setInterval(loadNews,60000);
 </script>
+<script>
+/* ضغط ذكي للصور الكبيرة + إظهار سبب الخطأ */
+function shrink(file){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
+ let side=1000,q=.7,out='';
+ for(let i=0;i<8;i++){const k=Math.min(1,side/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);if(out.length<400000)break;side*=.8;q=Math.max(.45,q-.05)}
+ ok(out)};im.onerror=no;im.src=r.result};r.onerror=no;r.readAsDataURL(file)})}
+function openNews(kind){
+ if(!isLeader())return;
+ nd.innerHTML=`<h2>${kind==='event'?'إضافة فعالية':'إضافة خبر'}</h2><label>العنوان</label><input id="nTitle" maxlength="100"><label>التفاصيل</label><textarea id="nText" rows="4" maxlength="1000" style="width:100%;padding:10px;background:#08080d;color:#fff;border:1px solid #57431e;border-radius:7px"></textarea><label>صورة الحدث (اختياري)</label><input id="nImg" type="file" accept="image/*"><img id="nPrev" style="display:none;max-width:100%;border-radius:10px;margin-top:8px"><div class="actions"><button class="goldbtn" id="nSave">نشر</button><button id="nCancel">إلغاء</button></div>`;
+ let img='';
+ nd.querySelector('#nImg').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{img=await shrink(f);const p=nd.querySelector('#nPrev');p.src=img;p.style.display='block'}catch(err){alert('تعذر قراءة الصورة')}};
+ nd.querySelector('#nCancel').onclick=()=>nd.close();
+ nd.querySelector('#nSave').onclick=async()=>{const b=nd.querySelector('#nSave'),title=nd.querySelector('#nTitle').value.trim();if(!title)return alert('اكتب العنوان');
+  b.disabled=true;b.textContent='جاري النشر... قد يستغرق دقيقة';
+  try{await api('/news',{method:'POST',headers:hdr(),body:JSON.stringify({kind,title,text:nd.querySelector('#nText').value,img})})}
+  catch(e){b.disabled=false;b.textContent='نشر';return alert('تعذر النشر (رمز الخطأ: '+e.message+')')}
+  nd.close();loadNews()};
+ nd.showModal()}
+</script>
