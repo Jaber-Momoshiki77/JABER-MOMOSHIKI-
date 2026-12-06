@@ -242,3 +242,52 @@ if(session&&(isLeader()||load(REQ,[]).some(r=>r.id===session.id&&r.status==='app
 <script>
   (function () {
     // نفس إعدادات Firebase  new QRCode($("qrcode"), { text: SITE_URL, width: 180, height: 180, correctLevel: QRCode.CorrectLevel.H });
+<div id="chatBox" style="height:260px;overflow-y:auto"></div>
+<input id="msgInput" placeholder="اكتب رسالتك هنا...">
+<button id="sendBtn">➤</button>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, addDoc, query, orderBy, limit,
+         onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey: "ضع_بياناتك",
+  authDomain: "ضع_بياناتك",
+  projectId: "ضع_بياناتك"
+});
+const db = getFirestore(app);
+
+const myName = localStorage.getItem("playerName") || prompt("اسمك في اللعبة؟") || "زائر";
+localStorage.setItem("playerName", myName);
+
+const chatBox = document.getElementById("chatBox");
+const input = document.getElementById("msgInput");
+
+// الإرسال
+async function send() {
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = "";
+  await addDoc(collection(db, "chat"), {
+    name: myName,
+    text: text.slice(0, 300),
+    time: serverTimestamp()
+  });
+}
+document.getElementById("sendBtn").onclick = send;
+input.addEventListener("keydown", e => { if (e.key === "Enter") send(); });
+
+// الاستقبال الفوري لكل الأعضاء
+const q = query(collection(db, "chat"), orderBy("time", "desc"), limit(50));
+onSnapshot(q, snap => {
+  chatBox.innerHTML = "";
+  snap.docs.reverse().forEach(d => {
+    const m = d.data();
+    const p = document.createElement("p");
+    p.textContent = `${m.name}: ${m.text}`; // textContent يمنع الاختراق
+    chatBox.appendChild(p);
+  });
+  chatBox.scrollTop = chatBox.scrollHeight;
+});
+</script>
