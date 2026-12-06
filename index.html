@@ -152,7 +152,7 @@ async function setReq(i,st){try{await api('/decide',{method:'POST',headers:hdr()
  if(isLeader())return updBadge();
  try{const r=await api('/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:session.name,gameId:session.id})});
   if(r.status==='approved'){if(gate.classList.contains('hide')===false)enter()}else{try{localStorage.removeItem(SES)}catch(e){}location.reload()}}catch(e){}})();
-    <style>
+ </script> <style>
 #mdBtn{position:fixed;left:14px;bottom:14px;z-index:9999;padding:10px 16px;border-radius:12px;border:1px solid #ffc21a;background:#1a0d2e;color:#fff;font-weight:700}
 #mdBox{display:none;position:fixed;inset:0;z-index:10000;background:#000c;place-items:center}
 #mdBox .c{width:min(340px,92vw);padding:18px;border-radius:16px;text-align:center;background:linear-gradient(160deg,#1a0d2e,#08070b);border:1px solid #ffc21a;color:#fff}
@@ -196,7 +196,6 @@ async function setReq(i,st){try{await api('/decide',{method:'POST',headers:hdr()
   };
 })();
 </script>
-  </script>
 </body>
 </html>
 <!DOCTYPE html>
