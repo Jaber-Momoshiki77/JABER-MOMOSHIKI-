@@ -236,3 +236,39 @@ if(session&&(isLeader()||load(REQ,[]).some(r=>r.id===session.id&&r.status==='app
   };
 </script>
 <!-- ===== نهاية الكود ===== -->
+<!-- ===== الصق هذا الكود قبل </body> في كل صفحة عامة (index.html و join.html) ===== -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+  (function () {
+    // نفس إعدادات Firebase
+    var firebaseConfig = {
+      apiKey: "ضع_القيمة_هنا",
+      authDomain: "ضع_القيمة_هنا",
+      projectId: "ضع_القيمة_هنا",
+      appId: "ضع_القيمة_هنا"
+    };
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+
+    var overlay = document.createElement("div");
+    overlay.style.cssText = "display:none;position:fixed;inset:0;z-index:999999;background:#12121f;color:#fff;" +
+      "font-family:Tahoma,Arial,sans-serif;direction:rtl;text-align:center;align-items:center;justify-content:center;padding:24px";
+    overlay.innerHTML = "<div><div style='font-size:64px'>🛠️</div>" +
+      "<h2 style='margin:12px 0'>الموقع تحت الصيانة</h2>" +
+      "<p id='mt-msg' style='opacity:.8;line-height:1.8'></p></div>";
+    document.body.appendChild(overlay);
+
+    firebase.firestore().collection("settings").doc("site").onSnapshot(function (doc) {
+      var d = doc.exists ? doc.data() : {};
+      if (d.maintenance) {
+        document.getElementById("mt-msg").textContent = d.message || "نجري بعض التعديلات، ارجع بعد شوي ⚡";
+        overlay.style.display = "flex";
+        document.body.style.overflow = "hidden";
+      } else {
+        overlay.style.display = "none";
+        document.body.style.overflow = "";
+      }
+    }, function () {});
+  })();
+</script>
+<!-- ===== نهاية الكود ===== -->
