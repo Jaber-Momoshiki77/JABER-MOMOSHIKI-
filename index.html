@@ -518,45 +518,64 @@ function openNews(kind){
  nd.showModal()}
 </script>
 <script>
-/* موسيقى هادئة تبدأ عند الانضمام (مولّدة بالمتصفح، بدون ملفات) */
-(function(){
- const CH=[[110,164.81,220,261.63,329.63,493.88],[87.31,130.81,220,261.63,329.63,440],[130.81,196,246.94,329.63,392,493.88],[98,146.83,196,246.94,293.66,329.63]];
- const PE=[440,523.25,587.33,659.25,783.99,880],KEY='opbr_music_off';
- let ctx,master,dry,rev,on=false,ci=0,tc,tb;
- const pref=()=>{try{return localStorage.getItem(KEY)==='1'}catch(e){return false}};
- const setPref=v=>{try{localStorage.setItem(KEY,v?'1':'0')}catch(e){}};
- const btn=document.createElement('button');
- btn.title='الموسيقى';btn.textContent='🔇';
- btn.style.cssText='display:none;position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;width:46px;height:46px;border-radius:50%;border:1px solid #a8791a;background:#111019;color:#ffc21a;font-size:20px;box-shadow:0 0 12px #9a6a16';
- document.body.appendChild(btn);
- function build(){
-  ctx=new (window.AudioContext||window.webkitAudioContext)();
-  master=ctx.createGain();master.gain.value=0;
-  const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1800;
-  master.connect(lp);lp.connect(ctx.destination);
-  dry=ctx.createGain();dry.gain.value=.7;dry.connect(master);
-  const n=ctx.sampleRate*3,buf=ctx.createBuffer(2,n,ctx.sampleRate);
-  for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.5)}
-  rev=ctx.createConvolver();rev.buffer=buf;
-  const wet=ctx.createGain();wet.gain.value=.9;rev.connect(wet);wet.connect(master)}
- function tone(f,t,dur,vol,type,att){
-  const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-  o.connect(g);g.connect(dry);g.connect(rev);o.start(t);o.stop(t+dur+.1)}
- function chord(){if(!on)return;const t=ctx.currentTime+.05;
-  CH[ci%4].forEach((f,i)=>{tone(f,t+i*.25,9,.045,'sine',3);if(i<3)tone(f*1.004,t+i*.25,9,.02,'triangle',3.5)});
-  ci++;tc=setTimeout(chord,8000)}
- function bell(){if(!on)return;
-  tone(PE[Math.floor(Math.random()*PE.length)],ctx.currentTime+.05,4,.05,'sine',.02);
-  tb=setTimeout(bell,2200+Math.random()*3000)}
- function start(){if(on||pref())return;
-  try{if(!ctx)build();ctx.resume();on=true;master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(.55,ctx.currentTime,1.5);chord();bell();btn.textContent='🔊'}catch(e){}
-  if(ctx&&ctx.state!=='running')document.addEventListener('pointerdown',()=>{if(on)ctx.resume()},{once:true})}
- function stop(){on=false;clearTimeout(tc);clearTimeout(tb);if(ctx)master.gain.setTargetAtTime(0,ctx.currentTime,.4);btn.textContent='🔇'}
- btn.onclick=()=>{if(on){stop();setPref(true)}else{setPref(false);start()}};
- document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend();else if(on)ctx.resume()});
- const _e5=enter;enter=function(){_e5();btn.style.display='block';start()};
- if(gate.classList.contains('hide')){btn.style.display='block';
-  if(!pref())document.addEventListener('pointerdown',e=>{if(e.target!==btn)start()},{once:true})}
+  <button id="musicBtn" style="position:fixed;bottom:16px;left:16px;z-index:9999;padding:10px 16px;border-radius:50px;border:0;background:#e63946;color:#fff;font-size:16px">🎵 موسيقى</button>
+<script>
+(() => {
+  let ctx, timer, step = 0, next = 0, on = false;
+  const dur = 60 / 150 / 4;
+  const bass = [55,55,65.41,65.41,73.42,73.42,65.41,49];
+  const lead = [220,261.63,329.63,392,440,392,329.63,261.63];
+  const out = () => ctx.destination;
+
+  function tone(f, t, d, type, v) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(v, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + d);
+    o.connect(g).connect(out()); o.start(t); o.stop(t + d);
+  }
+  function kick(t) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.setValueAtTime(150, t);
+    o.frequency.exponentialRampToValueAtTime(40, t + 0.12);
+    g.gain.setValueAtTime(0.9, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+    o.connect(g).connect(out()); o.start(t); o.stop(t + 0.2);
+  }
+  function noise(t, d, v, hp) {
+    const b = ctx.createBuffer(1, ctx.sampleRate * d, ctx.sampleRate);
+    const data = b.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = b; f.type = "highpass"; f.frequency.value = hp;
+    g.gain.setValueAtTime(v, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + d);
+    s.connect(f).connect(g).connect(out()); s.start(t);
+  }
+  function play(s, t) {
+    if (s % 4 === 0) kick(t);
+    if (s % 8 === 4) noise(t, 0.15, 0.5, 1500);
+    if (s % 2 === 1) noise(t, 0.04, 0.2, 7000);
+    if (s % 2 === 0) tone(bass[(s >> 3) % 8], t, dur * 1.8, "sawtooth", 0.25);
+    tone(lead[s % 8] * (s % 32 < 16 ? 1 : 1.5), t, dur * 0.9, "square", 0.07);
+  }
+  function sched() {
+    while (next < ctx.currentTime + 0.2) {
+      play(step, next); next += dur; step = (step + 1) % 64;
+    }
+  }
+  const btn = document.getElementById("musicBtn");
+  btn.onclick = () => {
+    if (!on) {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      ctx.resume(); next = ctx.currentTime + 0.1;
+      timer = setInterval(sched, 25);
+      btn.textContent = "🔇 إيقاف";
+    } else {
+      clearInterval(timer);
+      btn.textContent = "🎵 موسيقى";
+    }
+    on = !on;
+  };
 })();
 </script>
