@@ -546,4 +546,51 @@ function openNews(kind){
     if (lp) { const fl = ctx.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.value = lp; o.connect(fl); n = fl; }
     n.connect(g); g.connect(master); o.start(t); o.stop(t + d + 0.02);
   }
-  function noise(t, d, v, type, freq
+    function noise(t, d, v, type, freq) {
+    if (!nb) {
+      nb = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      const a = nb.getChannelData(0);
+      for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1;
+    }
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = nb; f.type = type; f.frequency.value = freq;
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+    s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + d);
+  }
+  function kick(t) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.setValueAtTime(160, t);
+    o.frequency.exponentialRampToValueAtTime(42, t + 0.1);
+    g.gain.setValueAtTime(1, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.26);
+  }
+  function snare(t) { noise(t, 0.18, 0.7, "highpass", 1800); osc(190, t, 0.1, "triangle", 0.4); }
+  function play(s, t) {
+    const bar = (s >> 4) % 4, k = s % 16;
+    if (k % 4 === 0) kick(t);
+    if (k === 4 || k === 12) snare(t);
+    if (bar === 3 && k > 12) snare(t);
+    if (k % 4 === 2) noise(t, 0.08, 0.35, "highpass", 7500);
+    if (k % 2 === 1) noise(t, 0.03, 0.15, "highpass", 9000);
+    if (k % 2 === 0) osc(roots[bar] * (k % 4 === 2 ? 2 : 1), t, S * 1.8, "sawtooth", 0.35, 0, 500);
+    if (k === 0 || k === 6 || k === 10) chords[bar].forEach(f => osc(f * 2, t, S * 2.5, "sawtooth", 0.07, 6, 2500));
+    const m = mel[bar][k];
+    if (m) { osc(m, t, S * 2, "sawtooth", 0.12, -7, 4000); osc(m, t, S * 2, "square", 0.05, 7, 4000); }
+  }
+  function sched() {
+    while (next < ctx.currentTime + 0.2) { play(step, next); next += S; step = (step + 1) % 64; }
+  }
+  const btn = document.getElementById("musicBtn");
+  function start() {
+    if (on) return;
+    if (!ctx) init();
+    ctx.resume(); next = ctx.currentTime + 0.1;
+    timer = setInterval(sched, 25); on = true; btn.textContent = "🔇 إيقاف";
+  }
+  function stop() {
+    clearInterval(timer); on = false; btn.textContent = "🎵 موسيقى";
+  }
+  btn.onclick = () => (on ? stop() : start());
+  document.addEventListener("pointerdown", e => { if (e.target !== btn) start(); }, { once: true });
+})();
+</script>
