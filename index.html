@@ -517,28 +517,99 @@ function openNews(kind){
   nd.close();loadNews()};
  nd.showModal()}
 </script>
-<button id="musicBtn" style="position:fixed;left:12px;bottom:12px;z-index:9999;width:46px;height:46px;border-radius:50%;border:0;background:#2a9d5c;color:#fff;font-size:20px;opacity:.9">🎧</button>
+<button id="musicBtn" style="position:fixed;left:12px;bottom:12px;z-index:9999;width:46px;height:46px;border-radius:50%;border:0;background:#c1121f;color:#fff;font-size:22px;opacity:.9">🏴‍☠️</button>
 <script>
 (() => {
-  const a = new Audio("nasheed.mp3");
-  a.loop = true; a.volume = 0.7; a.preload = "auto";
-  a.onerror = () => alert("ملف النشيد غير موجود في المستودع: nasheed.mp3");
+  let ctx, master, timer, nb, step = 0, next = 0, on = false;
+  const BPM = 140, S = 60 / BPM / 4;
+  const roots = [73.42, 58.27, 87.31, 65.41];
+  const chords = [
+    [293.66, 349.23, 440],
+    [233.08, 293.66, 349.23],
+    [349.23, 440, 523.25],
+    [261.63, 329.63, 392]
+  ];
+  const mel = [
+    [440,0,0,0,587.33,0,698.46,0,659.25,0,587.33,0,523.25,0,587.33,0],
+    [466.16,0,0,0,587.33,0,698.46,0,783.99,0,698.46,0,587.33,0,0,0],
+    [523.25,0,0,0,698.46,0,880,0,783.99,0,698.46,0,659.25,0,698.46,0],
+    [659.25,0,587.33,0,523.25,0,587.33,0,659.25,0,783.99,0,1046.5,0,0,0]
+  ];
+  function init() {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const comp = ctx.createDynamicsCompressor();
+    master = ctx.createGain(); master.gain.value = 0.6;
+    master.connect(comp); comp.connect(ctx.destination);
+  }
+  function osc(f, t, d, type, v, det, lp, att) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.value = f; o.detune.value = det || 0;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(v, t + (att || 0.01));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    let n = o;
+    if (lp) { const fl = ctx.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.value = lp; o.connect(fl); n = fl; }
+    n.connect(g); g.connect(master); o.start(t); o.stop(t + d + 0.02);
+  }
+  function noise(t, d, v, type, freq) {
+    if (!nb) {
+      nb = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      const a = nb.getChannelData(0);
+      for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1;
+    }
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = nb; s.loop = true; f.type = type; f.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(v, t + d * 0.35);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + d);
+  }
+  function taiko(t, pitch, v) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.setValueAtTime(pitch * 2, t);
+    o.frequency.exponentialRampToValueAtTime(pitch, t + 0.15);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.5);
+  }
+  function snare(t, v) { noise(t, 0.12, v, "highpass", 2000); osc(200, t, 0.08, "triangle", v * 0.5); }
+  function play(s, t) {
+    const bar = (s >> 4) % 4, k = s % 16, sec = (s >> 6) % 2;
+    // طبول التايكو
+    if (k === 0 || k === 8) taiko(t, 70, 1);
+    if (k === 6 || k === 14) taiko(t, 95, 0.6);
+    if (k === 10) taiko(t, 85, 0.7);
+    if (k === 4 || k === 12) snare(t, 0.5);
+    if (bar === 3 && k >= 12) snare(t, 0.45);
+    // فناجين وصنج
+    if (k % 2 === 0) noise(t, 0.05, 0.12, "highpass", 8000);
+    if (s % 64 === 0) noise(t, 1.6, 0.35, "highpass", 4000);
+    // أمواج البحر
+    if (k === 0) noise(t, S * 14, 0.08, "lowpass", 700);
+    // باس
+    if (k === 0 || k === 8) osc(roots[bar], t, S * 7, "sawtooth", 0.3, 0, 400, 0.02);
+    if (k === 6 || k === 14) osc(roots[bar] * 2, t, S * 2, "sawtooth", 0.18, 0, 500);
+    // أوتار (بيد)
+    if (k === 0) chords[bar].forEach(f => {
+      osc(f, t, S * 15, "sawtooth", 0.05, -6, 1600, 0.5);
+      osc(f, t, S * 15, "sawtooth", 0.05, 6, 1600, 0.5);
+    });
+    // نحاسيات اللحن
+    const m = mel[bar][k];
+    if (m) {
+      osc(m, t, S * 3.5, "sawtooth", 0.13, -5, 2600, 0.04);
+      osc(m, t, S * 3.5, "square", 0.05, 5, 2200, 0.04);
+      if (sec) osc(m * 2, t, S * 3, "triangle", 0.06, 0, 5000, 0.03);
+    }
+  }
+  function sched() {
+    while (next < ctx.currentTime + 0.2) { play(step, next); next += S; step = (step + 1) % 128; }
+  }
   const btn = document.getElementById("musicBtn");
-  const KEY = "opbr_nasheed_off";
-  let on = false;
-  const off = () => { try { return localStorage.getItem(KEY) === "1"; } catch (e) { return false; } };
-  const setOff = v => { try { localStorage.setItem(KEY, v ? "1" : "0"); } catch (e) {} };
   function start() {
     if (on) return;
-    a.play().then(() => { on = true; btn.textContent = "🔇"; }).catch(() => {});
-  }
-  function stop() { a.pause(); on = false; btn.textContent = "🎧"; }
-  btn.onclick = () => { if (on) { stop(); setOff(true); } else { start(); setOff(false); } };
-  document.addEventListener("pointerdown", e => { if (e.target !== btn && !off()) start(); }, { once: true });
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) a.pause(); else if (on) a.play().catch(() => {});
-  });
-})();
+    if (!ctx) init();
+    ctx.resume(); next = ctx.currentTime + 0.1;
+    timer = setInterval(sched, 25); on = true; btn.textContent = "
 </script>
 <style>
 #bgPanel button{display:block;width:100%;margin:6px 0;padding:9px;border-radius:10px;border:0;background:#2a2418;color:#f4b400;font-size:14px}
