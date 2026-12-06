@@ -330,3 +330,53 @@ async function sticker(text){if(!session)return;
  try{await api('/chat',{method:'POST',headers:hdr(),body:JSON.stringify({name:session.name,id:session.id,text})});loadChat()}catch(e){alert('تعذر إرسال الرسالة')}}
 loadChat();setInterval(loadChat,5000);
 </script>
+<script>
+/* بطاقات الأعضاء: القائد فقط يضيف ويعدّل، والجميع يشاهد */
+let editK=null,restored=false;
+const vd=document.createElement('dialog');vd.id='viewDialog';document.body.appendChild(vd);
+function updStats(){
+ const g=id=>document.getElementById(id),n=members.length;
+ g('memberCount').textContent=n+' / 20';g('countLabel').textContent='('+n+' / 20)';g('activeCount').textContent=n;
+ g('avgLevel').textContent=n?(members.reduce((s,m)=>s+m.level,0)/n).toFixed(1):'--';
+ g('topPlayer').textContent=n?members.reduce((a,b)=>a.level>b.level?a:b).name:'--';
+ g('totalPower').textContent=members.reduce((s,m)=>s+m.power,0).toLocaleString();
+ g('supportAvg').textContent=(n?members.reduce((s,m)=>s+m.support,0)/n:0).toFixed(1)+'%'}
+function renderMembers(){
+ const grid=document.getElementById('memberGrid');grid.innerHTML='';
+ const list=[...members],sort=document.getElementById('sort').value;
+ if(sort==='level')list.sort((a,b)=>b.level-a.level);else if(sort==='support')list.sort((a,b)=>b.support-a.support);else list.sort((a,b)=>a.name.localeCompare(b.name,'ar'));
+ for(let i=0;i<20;i++){const m=list[i],b=document.createElement('button');
+  const mine=m&&session&&session.name.toLowerCase()===m.name.toLowerCase();
+  b.className='slot'+(m?' filled':'');if(mine)b.style.borderColor='var(--gold)';
+  b.innerHTML=m?`<span class="plus">👤</span><b>${escapeHtml(m.name)}</b><small dir="ltr">Lv. ${m.level} • ${escapeHtml(m.rank)}</small>${mine?'<small>⭐ بطاقتك</small>':''}`:(isLeader()?'<span class="plus">＋</span><small>مركز شاغر</small>':'<span class="plus">🔒</span><small>مركز شاغر</small>');
+  b.onclick=m?()=>showMember(m):()=>openAdd();grid.appendChild(b)}
+ updStats()}
+function showMember(m){
+ const row=(k,v)=>`<p style="margin:8px 0"><span style="color:var(--muted)">${k}:</span> <b>${escapeHtml(v)}</b></p>`;
+ vd.innerHTML=`<h2>👤 ${escapeHtml(m.name)}</h2>`+row('اسم اللعبة',m.game||'-')+row('المستوى',m.level)+row('رتبة الهايبر',m.rank)+row('الدعم',m.support+'%')+row('القوة',m.power.toLocaleString())+row('الشخصيات',m.main||'-')+(isLeader()?row('Game ID',m.gid):'')+'<div class="actions">'+(isLeader()?'<button class="goldbtn" id="vdEdit">تعديل</button><button id="vdDel" style="background:none;border:1px solid #5a2a2a;color:#e88;border-radius:8px;padding:10px">حذف</button>':'')+'<button id="vdClose">إغلاق</button></div>';
+ vd.querySelector('#vdClose').onclick=()=>vd.close();
+ if(isLeader()){
+  vd.querySelector('#vdEdit').onclick=()=>{vd.close();editK=m.k;const s=(id,v)=>document.getElementById(id).value=v;
+   s('mName',m.name);s('mGame',m.game);s('mId',m.gid);s('mLevel',m.level);s('mRank',m.rank);s('mSupport',m.support);s('mPower',m.power);s('mMain',m.main||'');
+   document.querySelector('#memberForm h2').textContent='تعديل بطاقة العضو';memberDialog.showModal()};
+  vd.querySelector('#vdDel').onclick=async()=>{if(!confirm('حذف '+m.name+'؟'))return;put(STORE,members.filter(x=>x.k!==m.k));
+   try{await api('/members/delete',{method:'POST',headers:hdr(),body:JSON.stringify({k:m.k})})}catch(e){return alert('تعذر الحذف')}vd.close();loadMembers()}}
+ vd.showModal()}
+function openAdd(){if(!isLeader())return;if(members.length>=20)return alert('اكتمل عدد الطاقم: 20 عضوًا');
+ editK=null;document.getElementById('memberForm').reset();document.querySelector('#memberForm h2').textContent='إضافة عضو للطاقم';memberDialog.showModal()}
+async function saveMember(e){e.preventDefault();const g=id=>document.getElementById(id).value.trim();
+ const body={k:editK,gid:g('mId'),name:g('mName'),game:g('mGame'),level:g('mLevel'),rank:g('mRank'),support:g('mSupport'),power:g('mPower'),main:g('mMain')};
+ try{await api('/members',{method:'POST',headers:hdr(),body:JSON.stringify(body)})}
+ catch(err){return alert(err.message==='409'?'هذا الـ ID مسجل بالفعل':err.message==='400'?'البيانات ناقصة أو الطاقم مكتمل':'تعذر الحفظ')}
+ editK=null;closeDialog();loadMembers()}
+async function loadMembers(){
+ let d;try{d=await api('/members',{headers:hdr()})}catch(e){return}
+ if(isLeader()&&!d.length&&!restored){restored=true;const old=load(STORE,[]);
+  for(const o of old){try{await api('/members',{method:'POST',headers:hdr(),body:JSON.stringify({k:o.k,gid:o.gid||o.id,name:o.name,game:o.game,level:o.level,rank:o.rank,support:o.support,power:o.power,main:o.main})})}catch(e){}}
+  if(old.length)return loadMembers()}
+ members=d.map(m=>({...m,level:+m.level||1,support:+m.support||0,power:+m.power||0}));
+ if(isLeader())put(STORE,members);
+ renderMembers()}
+const _enter=enter;enter=function(){_enter();loadMembers()};
+loadMembers();setInterval(loadMembers,30000);
+</script>
