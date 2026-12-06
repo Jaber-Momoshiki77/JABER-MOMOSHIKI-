@@ -153,3 +153,57 @@ function renderReqs(){requests=load(REQ,[]);const L={pending:'بانتظار',ap
  reqList.innerHTML=requests.length?requests.map((r,i)=>`<div class="item"><span class="ico">👤</span><div class="body"><b>${escapeHtml(r.name)}</b><small>ID: ${escapeHtml(r.id)} • ${L[r.status]}</small></div>${r.status!=='approved'?`<button class="goldbtn" onclick="setReq(${i},'approved')">قبول</button>`:''}${r.status!=='rejected'?`<button class="del" onclick="setReq(${i},'rejected')">رفض</button>`:''}</div>`).join(''):'<div class="empty">لا توجد طلبات</div>'}
 function setReq(i,st){requests[i].status=st;put(REQ,requests);renderReqs();updBadge()}
 if(session&&(isLeader()||load(REQ,[]).some(r=>r.id===session.id&&r.status==='approved')))enter();
+                       <!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Jaber Momoshiki">
+<title>انضمام | طاقم الأساطير</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;background:#08070b;color:#fff;font-family:Tahoma,Arial,sans-serif}
+.box{width:min(420px,100%);background:linear-gradient(145deg,#17141f,#08080d);border:1px solid #ffc21a;border-radius:16px;padding:22px;box-shadow:0 0 30px #c38b1a66}
+h1{color:#ffc21a;text-align:center;margin:0 0 4px}
+.sub{text-align:center;color:#aaa6b5;margin:0 0 14px}
+label{display:block;margin:10px 0 5px}
+input{width:100%;padding:11px;background:#08080d;color:#fff;border:1px solid #57431e;border-radius:7px;font:inherit}
+button{width:100%;margin-top:14px;padding:11px;background:linear-gradient(#ffdf4a,#d99a00);border:1px solid #ffe16b;color:#171006;font-weight:bold;border-radius:8px;font:inherit;font-weight:bold;cursor:pointer}
+#msg{display:none;margin-top:12px;padding:10px;border-radius:8px;background:#201a0c;border:1px solid #6b4c1b;color:#ffdf62;text-align:center}
+.copy{text-align:center;color:#a99a7d;font-size:12px;margin:14px 0 0}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>☠ طاقم الأساطير</h1>
+  <p class="sub">One Piece Bounty Rush</p>
+  <form onsubmit="join(event)">
+    <label>اسم العضو</label>
+    <input id="n" maxlength="40" autocomplete="off">
+    <label>Game ID</label>
+    <input id="g" maxlength="40" autocomplete="off">
+    <button>انضمام</button>
+  </form>
+  <div id="msg"></div>
+  <p class="copy">© جميع الحقوق محفوظة لـ Jaber Momoshiki</p>
+</div>
+<script>
+const REQ='opbr_crew_requests_v1';
+function load(){try{return JSON.parse(localStorage.getItem(REQ))||[]}catch(e){return[]}}
+function say(t){const m=document.getElementById('msg');m.textContent=t;m.style.display='block'}
+function join(e){
+  e.preventDefault();
+  const name=document.getElementById('n').value.trim();
+  const id=document.getElementById('g').value.trim();
+  if(!name||!id)return say('اكتب اسم العضو والـ Game ID');
+  const list=load();
+  if(list.some(r=>r.id===id))return say('هذا الـ Game ID مسجل بالفعل');
+  list.push({id,name,status:'pending',date:new Date().toISOString().slice(0,10)});
+  try{localStorage.setItem(REQ,JSON.stringify(list))}catch(err){return say('تعذر الحفظ')}
+  document.getElementById('n').value='';
+  document.getElementById('g').value='';
+  say('تم إرسال طلب انضمامك، بانتظار موافقة القائد');
+}
+</script>
+</body>
+</html
