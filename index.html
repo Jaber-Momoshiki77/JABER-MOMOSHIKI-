@@ -320,3 +320,13 @@ onSnapshot(q, snap => {
   chatBox.scrollTop = chatBox.scrollHeight;
 });
 </script>
+<script>
+/* الشات المشترك عبر السيرفر */
+async function loadChat(){try{const d=await api('/chat');const box=document.getElementById('messages');
+ const atEnd=box.scrollTop+box.clientHeight>=box.scrollHeight-30;
+ box.innerHTML=d.map(m=>`<div class="chatline"><b>${escapeHtml(m.name)}</b>: ${escapeHtml(m.text)}</div>`).join('');
+ if(atEnd)box.scrollTop=box.scrollHeight}catch(e){}}
+async function sticker(text){if(!session)return;
+ try{await api('/chat',{method:'POST',headers:hdr(),body:JSON.stringify({name:session.name,id:session.id,text})});loadChat()}catch(e){alert('تعذر إرسال الرسالة')}}
+loadChat();setInterval(loadChat,5000);
+</script>
