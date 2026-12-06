@@ -128,3 +128,28 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':
 function openAdd(){if(members.length>=20){alert('اكتمل عدد الطاقم: 20 عضوًا');return}document.getElementById('memberForm').reset();document.getElementById('memberDialog').showModal()}
 function closeDialog(){document.getElementById('memberDialog').close()}
 function saveMember(e){e.preventDefault();if(members.length>=20)return alert('الطاقم مكتمل');const id=document.getElementById('mId').v
+
+const REQ='opbr_crew_requests_v1',SES='opbr_crew_session_v1';
+const LEADER_NAME='Jaber Momoshiki',LEADER_ID='',LID='opbr_crew_leader_id_v1'; /* اكتب Game ID حقك في LEADER_ID لتثبيته، أو اتركه فاضي وأول دخول باسمك يثبّته */
+let requests=load(REQ,[]),session=load(SES,null);
+function isLeader(){return !!session&&session.role==='leader'}
+function gSay(t){gMsg.textContent=t;gMsg.style.display='block'}
+function gSubmit(e){e.preventDefault();requests=load(REQ,[]);
+ const name=gName.value.trim(),id=gId.value.trim();if(!name||!id)return gSay('اكتب اسم العضو والـ Game ID');
+ if(name.toLowerCase()===LEADER_NAME.toLowerCase()){let lid=LEADER_ID||load(LID,null);if(!lid){lid=id;put(LID,lid)}
+  if(lid!==id)return gSay('هذا الاسم خاص بالقائد');session={role:'leader',name:LEADER_NAME,id};put(SES,session);return enter()}
+ const r=requests.find(x=>x.id===id);
+ if(!r){requests.push({id,name,status:'pending',date:dayStr(0)});put(REQ,requests);return gSay('تم تسجيل طلبك، بانتظار موافقة القائد')}
+ if(r.name.toLowerCase()!==name.toLowerCase())return gSay('الاسم لا يطابق الـ ID المسجل');
+ if(r.status==='approved'){session={role:'member',name:r.name,id:r.id};put(SES,session);enter()}
+ else gSay(r.status==='rejected'?'تم رفض طلبك':'طلبك بانتظار موافقة القائد')}
+function enter(){gate.classList.add('hide');document.body.classList.toggle('is-leader',isLeader());
+ userBox.innerHTML=(isLeader()?'👑 ':'🏴‍☠️ ')+escapeHtml(session.name)+'<br><small>'+(isLeader()?'قائد الطاقم':'عضو')+' • خروج</small>';
+ sideName.textContent=session.name;sideRole.textContent=isLeader()?'👑 قائد الطاقم':'🏴‍☠️ عضو';updBadge()}
+function logout(){if(!confirm('تسجيل الخروج؟'))return;try{localStorage.removeItem(SES)}catch(e){}location.reload()}
+function updBadge(){const n=load(REQ,[]).filter(r=>r.status==='pending').length;reqBadge.textContent=n?'('+n+')':''}
+function openReqs(){renderReqs();reqDialog.showModal()}
+function renderReqs(){requests=load(REQ,[]);const L={pending:'بانتظار',approved:'مقبول',rejected:'مرفوض'};
+ reqList.innerHTML=requests.length?requests.map((r,i)=>`<div class="item"><span class="ico">👤</span><div class="body"><b>${escapeHtml(r.name)}</b><small>ID: ${escapeHtml(r.id)} • ${L[r.status]}</small></div>${r.status!=='approved'?`<button class="goldbtn" onclick="setReq(${i},'approved')">قبول</button>`:''}${r.status!=='rejected'?`<button class="del" onclick="setReq(${i},'rejected')">رفض</button>`:''}</div>`).join(''):'<div class="empty">لا توجد طلبات</div>'}
+function setReq(i,st){requests[i].status=st;put(REQ,requests);renderReqs();updBadge()}
+if(session&&(isLeader()||load(REQ,[]).some(r=>r.id===session.id&&r.status==='approved')))enter();
