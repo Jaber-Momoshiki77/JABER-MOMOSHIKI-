@@ -174,4 +174,66 @@ if(session&&(isLeader()||load(REQ,[]).some(r=>r.id===session.id&&r.status==='app
     });
   </script>
 </body>
-</html>
+</html><!-- ===== انسخ هذا الكود كامل والصقه داخل صفحتك قبل </body> ===== -->
+<div id="invite-box" style="max-width:320px;margin:30px auto;padding:20px;text-align:center;border-radius:16px;background:#1b1b2f;color:#fff;font-family:Tahoma,Arial,sans-serif;direction:rtl;box-shadow:0 4px 20px rgba(0,0,0,.4)">
+  <h3 style="margin:0 0 12px">📲 ادعُ أصدقاءك للطاقم</h3>
+
+  <!-- مكان الباركود -->
+  <div id="qrcode" style="display:inline-block;background:#fff;padding:10px;border-radius:12px"></div>
+
+  <p style="font-size:13px;opacity:.8;margin:12px 0">امسح الباركود أو شارك الرابط</p>
+
+  <button id="shareBtn" style="width:100%;padding:12px;border:0;border-radius:10px;background:#ff9f1c;color:#000;font-size:16px;font-weight:bold;cursor:pointer">🔗 مشاركة الموقع</button>
+  <button id="copyBtn" style="width:100%;padding:12px;margin-top:8px;border:0;border-radius:10px;background:#2ec4b6;color:#000;font-size:16px;font-weight:bold;cursor:pointer">📋 نسخ الرابط</button>
+  <button id="dlBtn" style="width:100%;padding:12px;margin-top:8px;border:0;border-radius:10px;background:#e0e0e0;color:#000;font-size:16px;font-weight:bold;cursor:pointer">⬇️ تحميل الباركود</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+  // رابط موقعك
+  var SITE_URL = "https://jaberjaber85609-ux.github.io/JABER-MOMOSHIKI-/";
+  var SITE_TITLE = "طاقم الأساطير - One Piece Bounty Rush";
+  var SITE_TEXT = "انضم لطاقمنا في ون بيس باونتي رش! سجّل من هنا:";
+
+  // إنشاء الباركود
+  new QRCode(document.getElementById("qrcode"), {
+    text: SITE_URL,
+    width: 200,
+    height: 200,
+    colorDark: "#000000",
+    colorLight: "#ffffff",
+    correctLevel: QRCode.CorrectLevel.H
+  });
+
+  // زر المشاركة (واتساب، تيليجرام... إلخ من قائمة الجوال)
+  document.getElementById("shareBtn").onclick = function () {
+    if (navigator.share) {
+      navigator.share({ title: SITE_TITLE, text: SITE_TEXT, url: SITE_URL }).catch(function () {});
+    } else {
+      window.open("https://wa.me/?text=" + encodeURIComponent(SITE_TEXT + " " + SITE_URL), "_blank");
+    }
+  };
+
+  // زر نسخ الرابط
+  document.getElementById("copyBtn").onclick = function () {
+    var btn = this;
+    function done() { btn.textContent = "✅ تم النسخ!"; setTimeout(function () { btn.textContent = "📋 نسخ الرابط"; }, 2000); }
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(SITE_URL).then(done);
+    } else {
+      var t = document.createElement("input"); t.value = SITE_URL; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); done();
+    }
+  };
+
+  // زر تحميل الباركود كصورة
+  document.getElementById("dlBtn").onclick = function () {
+    var canvas = document.querySelector("#qrcode canvas");
+    var img = document.querySelector("#qrcode img");
+    var src = canvas ? canvas.toDataURL("image/png") : (img ? img.src : null);
+    if (!src) return;
+    var a = document.createElement("a");
+    a.href = src; a.download = "crew-qr.png"; a.click();
+  };
+</script>
+<!-- ===== نهاية الكود ===== -->
+
