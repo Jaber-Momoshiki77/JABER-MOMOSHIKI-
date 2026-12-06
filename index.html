@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>طاقم الأساطير | OPBR</title>
+<style>
+:root{--gold:#f5b91b;--bg:#080912;--panel:#111321;--line:#383344;--muted:#aaa8b8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f7f4ff;font-family:Tahoma,Arial,sans-serif}
+.hero{min-height:290px;padding:30px 5%;display:flex;align-items:end;background:linear-gradient(90deg,#080912 5%,#080912b8 55%,#08091230),linear-gradient(0deg,#080912,transparent),url('https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1600&q=80') center/cover}
+.hero h1{font-size:clamp(28px,5vw,52px);margin:0;color:var(--gold)}.hero p{color:#ddd;margin:10px 0}
+.wrap{max-width:1200px;margin:auto;padding:22px}.top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}button,input,select,textarea{font:inherit;border-radius:10px;border:1px solid var(--line);background:#171927;color:white;padding:11px}button{cursor:pointer}button.active,button.primary{background:var(--gold);color:#17120a;border-color:var(--gold);font-weight:bold}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.member{border:1px dashed #51495f;border-radius:13px;padding:16px;min-height:145px;background:#0d0f1a}.member h3{margin:0 0 8px;color:var(--gold)}.member small{color:var(--muted)}
+.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{background:#191b2a;padding:12px 18px;border-radius:12px}.field{display:grid;gap:6px;margin:10px 0}.field input,.field select,.field textarea{width:100%}
+.hidden{display:none!important}.news-item{border-bottom:1px solid var(--line);padding:12px 0}.chatlog{height:220px;overflow:auto;background:#090b14;padding:12px;border-radius:10px;margin-bottom:10px}.chatmsg{padding:8px;margin:6px 0;background:#1b1e2d;border-radius:9px}.stickers button{font-size:23px;padding:6px}.notice{color:#ffdb70;font-size:13px}
+@media(max-width:600px){.wrap{padding:12px}.hero{min-height:220px}}
+</style>
+</head>
+<body>
+<header class="hero"><div><h1>طاقم الأساطير</h1><p>One Piece Bounty Rush · مجتمعك، ترتيبك، مغامرتك</p><div class="stats"><div class="stat">الأعضاء: <b id="count">0 / 20</b></div><div class="stat">طلبات الانضمام: <b id="requestsCount">0</b></div></div></div></header>
+<main class="wrap">
+<div class="top"><div><h2>لوحة الطاقم</h2><span class="muted">طاقم فارغ — أضف أعضاء حقيقيين بنفسك</span></div><button class="primary" onclick="show('join')">طلب انضمام</button></div>
+<nav><button class="active" onclick="tab('home',this)">الرئيسية</button><button onclick="tab('members',this)">الأعضاء</button><button onclick="tab('news',this)">الأخبار والتوب</button><button onclick="tab('chat',this)">الشات</button><button onclick="tab('admin',this)">الإدارة</button></nav>
+<section id="home" class="page"><div class="panel"><h3>أهلاً بك في الطاقم</h3><p class="muted">سجّل بياناتك أو أرسل طلب انضمام. لن تظهر أي أسماء أو شخصيات افتراضية ضمن قائمة الأعضاء.</p></div><h3>الأعضاء (20 خانة)</h3><div class="grid" id="homeMembers"></div></section>
+<section id="members" class="page hidden"><div class="panel"><div class="top"><h3>قائمة الأعضاء</h3><select id="sort" onchange="renderMembers()"><option value="slot">ترتيب الخانات</option><option value="level">المستوى</option><option value="support">الدعم %</option></select></div></div><div class="grid" id="membersGrid"></div></section>
+<section id="news" class="page hidden"><div class="panel"><h3>أخبار اللعبة و Top الشخصيات</h3><p class="muted">أضف الأخبار وقائمة الشخصيات يدويًا من لوحة الإدارة.</p><div id="newsList"></div><div id="topList"></div></div></section>
+<section id="chat" class="page hidden"><div class="panel"><h3>شات الطاقم</h3><p class="notice">هذه نسخة تجريبية محلية؛ الرسائل لا تصل لأجهزة الأعضاء الآخرين دون ربط قاعدة بيانات وخادم.</p><div class="chatlog" id="chatlog"></div><div class="stickers"><button onclick="sticker('🏴‍☠️')">🏴‍☠️</button><button onclick="sticker('🍖')">🍖</button><button onclick="sticker('⚔️')">⚔️</button><button onclick="sticker('😂')">😂</button><button onclick="sticker('👑')">👑</button></div><div class="top"><input id="message" placeholder="اكتب رسالة..." style="flex:1"><button class="primary" onclick="sendMsg()">إرسال</button></div></div></section>
+<section id="admin" class="page hidden"><div class="panel"><h3>إضافة عضو (القائد فقط)</h3><div class="grid"><label class="field">الاسم الشخصي<input id="name"></label><label class="field">كلمة مرور (للتجربة فقط)<input id="password" type="password"></label><label class="field">اسم اللعبة<input id="gameName"></label><label class="field">Game ID<input id="gameId"></label><label class="field">المستوى<input id="level" type="number" min="1"></label><label class="field">الرتبة الحالية<select id="rank"><option>S</option><option>S+</option><option>SS</option></select></label><label class="field">هدف الهايبر<input id="goal"></label><label class="field">Hyper Rank<input id="hyper"></label><label class="field">الشخصيات الرئيسية<input id="mains" placeholder="مثال: اكتب الشخصيات"></label><label class="field">Support %<input id="support" type="number" min="0" max="200"></label></div><button class="primary" onclick="addMember()">إضافة عضو</button><p class="notice">لا تدخل كلمات مرور حقيقية في هذه النسخة؛ يلزم خادم آمن للتسجيل الفعلي.</p></div>
+<div class="panel"><h3>طلبات الانضمام</h3><div id="requests"></div></div>
+<div class="panel"><h3>إضافة خبر</h3><div class="field">عنوان الخبر<input id="newsTitle"></div><div class="field">التفاصيل<textarea id="newsBody"></textarea></div><button onclick="addNews()">نشر الخبر</button><div class="field">Top الشخصيات<textarea id="topChars" placeholder="اكتب قائمة الشخصيات"></textarea></div><button onclick="saveTop()">حفظ التوب</button></div></section>
+<section id="join" class="page hidden"><div class="panel"><h3>طلب انضمام</h3><div class="grid"><label class="field">اسمك<input id="jname"></label><label class="field">اسم اللعبة<input id="jgame"></label><label class="field">Game ID<input id="jid"></label><label class="field">المستوى<input id="jlevel" type="number"></label></div><button class="primary" onclick="requestJoin()">إرسال الطلب</button><button onclick="tab('home',document.querySelector('nav button'))">رجوع</button></div></section>
+</main>
+<script>
+let members=[],requests=[],news=[],topChars='',messages=[];
+function tab(id,btn){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active')}
+function show(id){tab(id)}
+function renderMembers(){let sorted=[...members];let s=document.getElementById('sort')?.value;if(s==='level')sorted.sort((a,b)=>b.level-a.level);if(s==='support')sorted.sort((a,b)=>b.support-a.support);let html='';for(let i=0;i<20;i++){let m=sorted[i];html+=m?`<article class="member"><h3>${esc(m.gameName||m.name)}</h3><small>${esc(m.gameId)} · ${esc(m.rank)} · مستوى ${esc(m.level)}</small><p>Hyper: ${esc(m.hyper||'—')} | الهدف: ${esc(m.goal||'—')}</p><p>Support: ${esc(m.support)}% · ${esc(m.mains||'—')}</p></article>`:`<article class="member"><h3>خانة عضو ${i+1}</h3><small>فارغة — بانتظار عضو حقيقي</small></article>`}document.getElementById('membersGrid').innerHTML=html;document.getElementById('homeMembers').innerHTML=html;document.getElementById('count').textContent=members.length+' / 20';}
+function addMember(){if(members.length>=20)return alert('اكتمل العدد: 20 عضوًا');let m={};['name','gameName','gameId','level','rank','goal','hyper','mains','support'].forEach(k=>m[k]=document.getElementById(k).value.trim());if(!m.name||!m.gameName||!m.gameId)return alert('أدخل الاسم الشخصي واسم اللعبة وID');members.push(m);renderMembers();alert('تمت إضافة العضو في هذه الجلسة');}
+function requestJoin(){let m={name:jname.value,gameName:jgame.value,gameId:jid.value,level:jlevel.value};if(!m.name||!m.gameName||!m.gameId)return alert('أكمل البيانات المطلوبة');requests.push(m);renderRequests();requestsCount.textContent=requests.length;alert('تم إرسال الطلب للقائد (محليًا)');}
+function renderRequests(){requestsEl=document.getElementById('requests');requestsEl.innerHTML=requests.map((r,i)=>`<div class="news-item">${esc(r.name)} — ${esc(r.gameName)} (${esc(r.gameId)}) <button onclick="accept(${i})">قبول</button> <button onclick="reject(${i})">رفض</button></div>`).join('')||'<p class="muted">لا توجد طلبات.</p>'}
+function accept(i){if(members.length>=20)return alert('الطاقم مكتمل');members.push({...requests[i],rank:'S',support:0});requests.splice(i,1);renderRequests();renderMembers();requestsCount.textContent=requests.length}
+function reject(i){requests.splice(i,1);renderRequests();requestsCount.textContent=requests.length}
+function addNews(){if(!newsTitle.value.trim())return alert('اكتب عنوان الخبر');news.unshift({t:newsTitle.value,b:newsBody.value});renderNews();newsTitle.value='';newsBody.value=''}
+function saveTop(){topChars=document.getElementById('topChars').value;renderNews()}
+function renderNews(){document.getElementById('newsList').innerHTML=news.map(n=>`<div class="news-item"><b>${esc(n.t)}</b><p>${esc(n.b)}</p></div>`).join('')||'<p class="muted">لا توجد أخبار بعد.</p>';document.getElementById('topList').innerHTML='<h3>Top الشخصيات</h3><p>'+esc(topChars||'لم تتم إضافة قائمة بعد.')+'</p>'}
+function sendMsg(){let v=document.getElementById('message').value.trim();if(!v)return;messages.push(v);document.getElementById('message').value='';renderChat()}
+function sticker(s){messages.push(s);renderChat()}
+function renderChat(){document.getElementById('chatlog').innerHTML=messages.map(m=>`<div class="chatmsg">${esc(m)}</div>`).join('');document.getElementById('chatlog').scrollTop=99999}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+renderMembers();renderRequests();renderNews();
+</script></body></html>
