@@ -454,3 +454,18 @@ async function saveMember(e){e.preventDefault();const g=id=>document.getElementB
  editK=null;closeDialog();loadMembers()}
 renderMembers();
 </script>
+<script>
+/* لوحات الأعلى هايبر والأعلى سكور بالموسم */
+(function(){
+ const sec=document.createElement('div');sec.className='columns';sec.id='tops2';
+ sec.innerHTML='<section class="panel"><div class="section-title">🔥 أعلى هايبر</div><div id="topHyper" style="padding:10px"></div></section><section class="panel"><div class="section-title">🏅 أعلى سكور بالموسم (SS)</div><div id="topSeason" style="padding:10px"></div></section>';
+ document.getElementById('members').after(sec)})();
+function renderTops(){
+ const M=['🥇','🥈','🥉'];
+ const fill=(id,arr,val)=>{document.getElementById(id).innerHTML=arr.length?arr.slice(0,5).map((m,i)=>`<div class="item"><span>${M[i]||i+1}</span><div class="body"><b><bdi>${escapeHtml(m.name)}</bdi></b></div><b dir="ltr">${val(m)}</b></div>`).join(''):'<div class="empty">لا توجد بيانات بعد</div>'};
+ fill('topHyper',members.filter(m=>+m.hyper>0).sort((a,b)=>(+b.hyper)-(+a.hyper)),m=>escapeHtml(m.rank)+' '+m.hyper);
+ fill('topSeason',members.filter(m=>m.srank==='SS'&&+m.sscore>0).sort((a,b)=>(+b.sscore)-(+a.sscore)),m=>(+m.sscore).toLocaleString())}
+const _rm2=renderMembers;
+renderMembers=function(){_rm2();renderTops()};
+renderMembers();
+</script>
