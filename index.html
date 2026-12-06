@@ -195,7 +195,99 @@ async function setReq(i,st){try{await api('/decide',{method:'POST',headers:hdr()
     }
   };
 })();
-</script>
+</scr<style>
+#mxCard{background:linear-gradient(145deg,#1a0d2e,#08070b);border:1px solid var(--gold);border-radius:13px;padding:14px;margin-bottom:12px;display:flex;gap:14px;align-items:center;box-shadow:0 0 14px #7a3cff55}
+#mxCard img{width:110px;height:150px;object-fit:contain;flex:none}
+#mxCard .info{flex:1;min-width:0}
+#mxCard h3{margin:0 0 6px;color:var(--gold)}
+.mxbar{height:12px;background:#333;border-radius:8px;overflow:hidden;margin:8px 0}
+.mxbar i{display:block;height:100%;background:var(--gold);width:0;transition:width .5s}
+#mxClaim{width:100%;padding:11px;border:0;border-radius:10px;font-weight:700;background:linear-gradient(#ffdf4a,#d99a00);color:#171006}
+#mxClaim:disabled{opacity:.5}
+#mxClaim.pulse{animation:mxp 1.2s infinite}
+@keyframes mxp{50%{box-shadow:0 0 16px var(--gold)}}
+#mxLead{margin-top:10px;padding-top:10px;border-top:1px solid #44331a}
+#mxLead select,#mxLead input{width:100%;padding:9px;margin-top:6px;background:#08080d;color:#fff;border:1px solid #57431e;border-radius:7px}
+@media(max-width:700px){#mxCard{flex-direction:column;text-align:center}#mxCard img{width:70%;height:auto;max-height:260px}}
+</style>
+<script>
+(function(){
+  ['mdBtn','mdBox'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove()});
+  const $=id=>document.getElementById(id);
+  const gid=()=>session.role==='leader'?session.pass:session.id;
+  const card=document.createElement('section');
+  card.id='mxCard';
+  card.innerHTML=`<img id="mxImg" src="madara1.png" alt="" onerror="this.style.display='none'">
+  <div class="info"><h3>🌀 مادارا أوتشيها – المسارات الستة</h3>
+  <div id="mxTxt">0 / 1200</div><div class="mxbar"><i id="mxBar"></i></div>
+  <div id="mxMsg" style="font-size:13px;opacity:.85;margin-bottom:8px"></div>
+  <button id="mxClaim">🎁 استلم 100 نقطة اليوم</button>
+  <div id="mxLead" class="lead-only"><b style="color:var(--gold)">👑 منح نقاط (للقائد)</b>
+  <select id="mxMem"></select>
+  <input id="mxAmt" type="number" value="100" min="1" max="1200">
+  <button id="mxGive" class="goldbtn" style="width:100%;margin-top:6px">منح النقاط</button>
+  <div id="mxGMsg" style="font-size:13px;margin-top:6px"></div></div></div>`;
+  const st=document.querySelector('.stats');
+  if(st) st.after(card); else document.querySelector('.center').prepend(card);
+
+  function show(p){
+    $('mxTxt').textContent=p+' / 1200';
+    $('mxBar').style.width=(p/12)+'%';
+    const im=$('mxImg'); im.style.display='';
+    im.src=p>=1200?'madara3.png':p>=400?'madara2.png':'madara1.png';
+  }
+  async function loadMembers(){
+    try{
+      const d=await api('/members',{headers:hdr()});
+      d.sort((a,b)=>(+b.sscore||0)-(+a.sscore||0));
+      $('mxMem').innerHTML=d.map(m=>`<option value="${escapeHtml(m.gid)}">${escapeHtml(m.name)} — سكور: ${(+m.sscore||0).toLocaleString()}</option>`).join('');
+    }catch(e){}
+  }
+  async function refresh(){
+    const b=$('mxClaim');
+    if(!session){$('mxTxt').textContent='سجل دخولك أول';b.disabled=true;return}
+    if(isLeader()){
+      show(1200);
+      $('mxMsg').textContent='👑 القائد معه مادارا مجاناً';
+      b.style.display='none';
+      loadMembers();
+      return;
+    }
+    try{
+      const r=await api('/points/'+encodeURIComponent(gid()),{headers:hdr()});
+      show(r.points);
+      if(r.points>=1200){
+        $('mxMsg').textContent='🔥 تم فتح مادارا المسارات الستة!';
+        b.disabled=true;b.classList.remove('pulse');
+      }else{
+        $('mxMsg').textContent='أيام متتالية: '+(r.streak||0);
+        b.disabled=!r.can;
+        b.classList.toggle('pulse',!!r.can);
+        b.textContent=r.can?'🎁 استلم 100 نقطة اليوم':'✅ استلمت اليوم، ارجع بكرة';
+      }
+    }catch(e){$('mxMsg').textContent='تعذر الاتصال بالسيرفر'}
+  }
+  $('mxClaim').onclick=async()=>{
+    let msg='';
+    try{await api('/claim',{method:'POST',headers:hdr(),body:JSON.stringify({gid:gid()})})}
+    catch(e){msg=e.message==='403'?'لازم القائد يضيفك كعضو':e.message==='409'?'':'تعذر الاتصال'}
+    await refresh();
+    if(msg)$('mxMsg').textContent=msg;
+  };
+  $('mxGive').onclick=async()=>{
+    const g=$('mxMem').value,n=parseInt($('mxAmt').value,10);
+    if(!g||!n)return;
+    try{
+      const r=await api('/grant',{method:'POST',headers:hdr(),body:JSON.stringify({gid:g,points:n})});
+      $('mxGMsg').textContent='✅ تم، رصيده الآن '+r.points;
+    }catch(e){$('mxGMsg').textContent='فشل المنح ('+e.message+')'}
+  };
+  const _e=enter;
+  enter=function(){_e();refresh()};
+  refresh();
+})();
+        </script>ipt>
+  
 </body>
 </html>
 <!DOCTYPE html>
