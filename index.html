@@ -126,3 +126,52 @@ if(session&&(isLeader()||load(REQ,[]).some(r=>r.id===session.id&&r.status==='app
 </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>دردشة عالمية عامة</title>
+</head>
+<body>
+  <div id="chat-box" style="height: 300px; overflow-y: scroll; border: 1px solid #ccc; padding: 10px; margin-bottom: 10px;"></div>
+  <input type="text" id="message-input" placeholder="اكتب رسالتك هنا...">
+  <button id="send-btn">إرسال</button>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-app.js";
+    import { getDatabase, ref, push, onChildAdded } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-database.js";
+
+    // ضع هنا إعدادات Firebase الخاصة بمشروعك (تجدها في إعدادات المشروع)
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "one-piece-crew-website.firebaseapp.com",
+      databaseURL: "https://one-piece-crew-website-default-rtdb.firebaseio.com",
+      projectId: "one-piece-crew-website",
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const messagesRef = ref(db, 'messages');
+
+    // إرسال الرسالة إلى قاعدة البيانات فور الضغط على زر الإرسال
+    document.getElementById('send-btn').addEventListener('click', () => {
+      const text = document.getElementById('message-input').value;
+      if (text.trim() !== "") {
+        push(messagesRef, {
+          text: text,
+          timestamp: Date.now()
+        });
+        document.getElementById('message-input').value = "";
+      }
+    });
+
+    // استقبال ومزامنة الرسائل الجديدة فوراً من أي مكان في العالم
+    onChildAdded(messagesRef, (snapshot) => {
+      const msg = snapshot.val();
+      const messageElement = document.createElement('div');
+      messageElement.innerText = msg.text;
+      document.getElementById('chat-box').appendChild(messageElement);
+    });
+  </script>
+</body>
+</html>
