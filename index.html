@@ -518,53 +518,7 @@ function openNews(kind){
  nd.showModal()}
 </script>
 <div id="ytWrap" style="display:none;position:fixed;left:12px;bottom:66px;z-index:9998;width:200px;height:113px;border-radius:12px;overflow:hidden;border:2px solid #f4b400;background:#000">
-  <div id="ytPlayer"></div>
-</div>
-<button id="musicBtn" style="position:fixed;left:12px;bottom:12px;z-index:9999;width:46px;height:46px;border-radius:50%;border:0;background:#c1121f;color:#fff;font-size:22px;opacity:.9">🏴‍☠️</button>
-<script>
-(() => {
-  const VID = "s6FWjFYSKe8";
-  const btn = document.getElementById("musicBtn");
-  const wrap = document.getElementById("ytWrap");
-  let player, ready = false, want = false, first = true;
 
-  const tag = document.createElement("script");
-  tag.src = "https://www.youtube.com/iframe_api";
-  document.head.appendChild(tag);
-
-  window.onYouTubeIframeAPIReady = () => {
-    player = new YT.Player("ytPlayer", {
-      width: "200", height: "113", videoId: VID,
-      playerVars: { playsinline: 1, loop: 1, playlist: VID, rel: 0, modestbranding: 1 },
-      events: {
-        onReady: () => { ready = true; player.setVolume(70); if (want) player.playVideo(); },
-        onStateChange: e => {
-          if (e.data === 1) btn.textContent = "🔇";
-          if (e.data === 2) btn.textContent = "🏴‍☠️";
-        },
-        onError: () => {
-          wrap.style.display = "none"; want = false; btn.textContent = "🏴‍☠️";
-          alert("صاحب الفيديو يمنع تشغيله داخل المواقع. جرّب رابطًا ثانيًا.");
-        }
-      }
-    });
-  };
-
-  function start() {
-    want = true; wrap.style.display = "block";
-    if (ready) player.playVideo();
-  }
-  function stop() {
-    want = false; wrap.style.display = "none";
-    if (ready) player.pauseVideo();
-    btn.textContent = "🏴‍☠️";
-  }
-  btn.onclick = () => (want ? stop() : start());
-  document.addEventListener("pointerdown", e => {
-    if (first && e.target !== btn) { first = false; start(); }
-  }, { once: true });
-})();
-</script>
 <style>
 #bgPanel button{display:block;width:100%;margin:6px 0;padding:9px;border-radius:10px;border:0;background:#2a2418;color:#f4b400;font-size:14px}
 #bgPanel button.red{background:#5a1a1a;color:#fff}
