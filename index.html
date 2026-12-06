@@ -380,3 +380,39 @@ async function loadMembers(){
 const _enter=enter;enter=function(){_enter();loadMembers()};
 loadMembers();setInterval(loadMembers,30000);
 </script>
+<script>
+/* رتبة الهايبر + رقم الهايبر + رتبة وسكور الموسم */
+(function(){
+ const o=document.getElementById('mHyper');if(o)o.parentElement.remove();
+ const fr=document.getElementById('mRank').parentElement.parentElement,x=document.createElement('div');
+ x.innerHTML='<div class="formrow"><div><label>رقم الهايبر</label><input id="mHyper" type="number" min="0" max="999" value="0"></div><div><label>رتبة الموسم</label><select id="mSRank"><option value="">-</option><option>S</option><option>S+</option><option>SS</option></select></div></div><label>سكور الموسم</label><input id="mSScore" type="number" min="0" value="0">';
+ fr.after(x)})();
+function renderMembers(){
+ const grid=document.getElementById('memberGrid');grid.innerHTML='';
+ const list=[...members],sort=document.getElementById('sort').value;
+ if(sort==='level')list.sort((a,b)=>b.level-a.level);else if(sort==='support')list.sort((a,b)=>b.support-a.support);else list.sort((a,b)=>a.name.localeCompare(b.name,'ar'));
+ for(let i=0;i<20;i++){const m=list[i],b=document.createElement('button');
+  const mine=m&&session&&session.name.toLowerCase()===m.name.toLowerCase();
+  b.className='slot'+(m?' filled':'');if(mine)b.style.borderColor='var(--gold)';
+  const ss=m&&(m.srank||m.sscore)?`<small dir="ltr">🏅 ${escapeHtml(m.srank||'')} ${m.sscore?(+m.sscore).toLocaleString():''}</small>`:'';
+  b.innerHTML=m?`<span class="plus">👤</span><b><bdi>${escapeHtml(m.name)}</bdi></b><small dir="ltr">Lv. ${m.level} • ${escapeHtml(m.rank)}${m.hyper?' '+m.hyper:''}</small>${ss}${mine?'<small>⭐ بطاقتك</small>':''}`:(isLeader()?'<span class="plus">＋</span><small>مركز شاغر</small>':'<span class="plus">🔒</span><small>مركز شاغر</small>');
+  b.onclick=m?()=>showMember(m):()=>openAdd();grid.appendChild(b)}
+ updStats()}
+function showMember(m){
+ const row=(k,v)=>`<p style="margin:8px 0"><span style="color:var(--muted)">${k}:</span> <b><bdi>${escapeHtml(v)}</bdi></b></p>`;
+ vd.innerHTML=`<h2>👤 <bdi>${escapeHtml(m.name)}</bdi></h2>`+row('اسم اللعبة',m.game||'-')+row('المستوى',m.level)+row('رتبة الهايبر',m.rank)+row('رقم الهايبر',m.hyper||0)+row('رتبة الموسم',m.srank||'-')+row('سكور الموسم',(+m.sscore||0).toLocaleString())+row('الدعم',m.support+'%')+row('القوة',m.power.toLocaleString())+row('الشخصيات',m.main||'-')+(isLeader()?row('Game ID',m.gid):'')+'<div class="actions">'+(isLeader()?'<button class="goldbtn" id="vdEdit">تعديل</button><button id="vdDel" style="background:none;border:1px solid #5a2a2a;color:#e88;border-radius:8px;padding:10px">حذف</button>':'')+'<button id="vdClose">إغلاق</button></div>';
+ vd.querySelector('#vdClose').onclick=()=>vd.close();
+ if(isLeader()){
+  vd.querySelector('#vdEdit').onclick=()=>{vd.close();editK=m.k;const s=(id,v)=>document.getElementById(id).value=v;
+   s('mName',m.name);s('mGame',m.game);s('mId',m.gid);s('mLevel',m.level);s('mRank',m.rank);s('mHyper',m.hyper||0);s('mSRank',m.srank||'');s('mSScore',m.sscore||0);s('mSupport',m.support);s('mPower',m.power);s('mMain',m.main||'');
+   document.querySelector('#memberForm h2').textContent='تعديل بطاقة العضو';memberDialog.showModal()};
+  vd.querySelector('#vdDel').onclick=async()=>{if(!confirm('حذف '+m.name+'؟'))return;
+   try{await api('/members/delete',{method:'POST',headers:hdr(),body:JSON.stringify({k:m.k})})}catch(e){return alert('تعذر الحذف')}vd.close();loadMembers()}}
+ vd.showModal()}
+async function saveMember(e){e.preventDefault();const g=id=>document.getElementById(id).value.trim();
+ const body={k:editK,gid:g('mId'),name:g('mName'),game:g('mGame'),level:g('mLevel'),rank:g('mRank'),hyper:g('mHyper'),srank:g('mSRank'),sscore:g('mSScore'),support:g('mSupport'),power:g('mPower'),main:g('mMain')};
+ try{await api('/members',{method:'POST',headers:hdr(),body:JSON.stringify(body)})}
+ catch(err){return alert(err.message==='409'?'هذا الـ ID مسجل بالفعل':err.message==='400'?'البيانات ناقصة أو الطاقم مكتمل':'تعذر الحفظ')}
+ editK=null;closeDialog();loadMembers()}
+renderMembers();
+</script>
