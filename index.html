@@ -1,52 +1,81 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>طاقم الأساطير | OPBR</title>
 <style>
-:root{--gold:#f5b91b;--bg:#080912;--panel:#111321;--line:#383344;--muted:#aaa8b8}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f7f4ff;font-family:Tahoma,Arial,sans-serif}
-.hero{min-height:290px;padding:30px 5%;display:flex;align-items:end;background:linear-gradient(90deg,#080912 5%,#080912b8 55%,#08091230),linear-gradient(0deg,#080912,transparent),url('https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1600&q=80') center/cover}
-.hero h1{font-size:clamp(28px,5vw,52px);margin:0;color:var(--gold)}.hero p{color:#ddd;margin:10px 0}
-.wrap{max-width:1200px;margin:auto;padding:22px}.top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}button,input,select,textarea{font:inherit;border-radius:10px;border:1px solid var(--line);background:#171927;color:white;padding:11px}button{cursor:pointer}button.active,button.primary{background:var(--gold);color:#17120a;border-color:var(--gold);font-weight:bold}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
-.member{border:1px dashed #51495f;border-radius:13px;padding:16px;min-height:145px;background:#0d0f1a}.member h3{margin:0 0 8px;color:var(--gold)}.member small{color:var(--muted)}
-.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{background:#191b2a;padding:12px 18px;border-radius:12px}.field{display:grid;gap:6px;margin:10px 0}.field input,.field select,.field textarea{width:100%}
-.hidden{display:none!important}.news-item{border-bottom:1px solid var(--line);padding:12px 0}.chatlog{height:220px;overflow:auto;background:#090b14;padding:12px;border-radius:10px;margin-bottom:10px}.chatmsg{padding:8px;margin:6px 0;background:#1b1e2d;border-radius:9px}.stickers button{font-size:23px;padding:6px}.notice{color:#ffdb70;font-size:13px}
-@media(max-width:600px){.wrap{padding:12px}.hero{min-height:220px}}
+:root{--gold:#ffc21a;--gold2:#ffdf62;--bg:#08070b;--panel:#111019;--line:#75521a;--muted:#aaa6b5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:Tahoma,Arial,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.top{height:70px;background:#050508;border-bottom:2px solid #8e6415;display:flex;align-items:center;gap:22px;padding:8px 18px;position:sticky;top:0;z-index:5}
+.logo{font-weight:900;color:var(--gold);font-size:20px;min-width:190px;text-shadow:0 2px 8px #b22}
+nav{display:flex;gap:8px;flex:1;align-items:center;flex-wrap:wrap}nav a,.user{color:#fff;text-decoration:none;padding:12px 15px;border:1px solid transparent;border-radius:10px;font-weight:bold}nav a:hover,nav a.active,.user{border-color:#a8791a;background:linear-gradient(#211a0b,#08070b);box-shadow:0 0 12px #9a6a16}
+.user{white-space:nowrap;color:var(--gold)}
+.layout{display:grid;grid-template-columns:205px minmax(0,1fr) 290px;gap:12px;padding:12px;max-width:1700px;margin:auto}
+.side,.panel,.stat,.members{background:linear-gradient(145deg,#17141f,#08080d);border:1px solid var(--line);border-radius:13px;box-shadow:0 0 10px #6f480d55}
+.side{padding:12px;height:max-content}.avatar{width:100px;height:100px;margin:5px auto 10px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#4d3b76,#17121e);border:3px solid var(--gold);font-size:48px}
+.center{min-width:0}.hero{height:250px;border:1px solid #8a5717;border-radius:13px;background:linear-gradient(90deg,#09070d88,#09070d22),url('https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1600&q=80') center/cover;display:flex;align-items:center;justify-content:flex-end;padding:28px;margin-bottom:12px;overflow:hidden}
+.hero h1{font-size:clamp(28px,4vw,54px);color:var(--gold);text-shadow:0 3px 10px #000;margin:0}.hero p{font-size:20px;font-weight:bold;text-shadow:0 2px 5px #000}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}.stat{padding:13px;text-align:center}.stat strong{display:block;color:var(--gold);font-size:25px;margin-top:5px}
+.section-title{display:flex;align-items:center;justify-content:space-between;padding:12px;color:var(--gold);font-weight:bold;border-bottom:1px solid #44331a}
+.members{padding:0 10px 12px}.member-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;padding-top:12px}
+.slot{min-height:90px;border:1px solid #5d4827;border-radius:9px;background:linear-gradient(145deg,#1c1a26,#09090e);color:#ddd;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.slot:hover{border-color:var(--gold);box-shadow:0 0 10px #c38b1a66}.slot .plus{font-size:28px;color:#fff}.slot small{font-size:12px}.slot.filled{color:var(--gold2)}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.panel{overflow:hidden}.empty{padding:25px 12px;text-align:center;color:var(--muted)}
+.side button,.menu button{width:100%;text-align:right;background:#17151e;color:#eee;border:1px solid #38303b;border-radius:8px;padding:11px;margin:4px 0}.side button:hover,.side button.active{background:linear-gradient(90deg,#b77a09,#ffd12b);color:#160f03}
+.right .panel{margin-bottom:12px}.chatbody{padding:12px}.chatwelcome{text-align:center;padding:15px 5px;color:#ddd}.chatmessages{height:130px;overflow:auto}.chatline{padding:6px;border-bottom:1px solid #28232e}.chatform{display:flex;gap:5px}.chatform input{min-width:0;flex:1;background:#09090f;color:white;border:1px solid #55421e;border-radius:7px;padding:10px}.goldbtn{background:linear-gradient(#ffdf4a,#d99a00);border:1px solid #ffe16b;color:#171006;font-weight:bold;border-radius:8px;padding:10px}
+.tops{display:flex;gap:6px;padding:10px}.tops span{font-size:30px;background:#29202b;border:1px solid #6b4c1b;border-radius:8px;padding:8px}
+footer{text-align:center;color:#a99a7d;padding:20px}
+dialog{background:#111019;color:white;border:1px solid var(--gold);border-radius:14px;width:min(480px,92vw);padding:20px}dialog::backdrop{background:#000b}
+dialog h2{color:var(--gold);margin-top:0}dialog label{display:block;margin:10px 0 5px}dialog input,dialog select{width:100%;padding:10px;background:#08080d;color:white;border:1px solid #57431e;border-radius:7px}
+.formrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:8px;margin-top:15px}
+@media(max-width:1100px){.layout{grid-template-columns:180px minmax(0,1fr)}.right{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}.right .panel{margin:0}.hero{height:210px}}
+@media(max-width:700px){.top{height:auto;position:static;display:block}.logo{margin-bottom:8px}nav{gap:3px}nav a{padding:8px;font-size:12px}.user{display:inline-block;margin-top:8px}.layout{display:flex;flex-direction:column;padding:8px}.side{order:2}.center{order:1}.right{order:3;display:flex;flex-direction:column}.hero{height:160px;padding:15px}.hero p{font-size:14px}.stats{grid-template-columns:repeat(2,1fr)}.member-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.columns{grid-template-columns:1fr}.side .profile{display:flex;align-items:center;gap:12px}.avatar{width:65px;height:65px;font-size:32px;margin:0}.menu{display:grid;grid-template-columns:1fr 1fr;gap:4px}.menu button{font-size:12px}.formrow{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header class="hero"><div><h1>طاقم الأساطير</h1><p>One Piece Bounty Rush · مجتمعك، ترتيبك، مغامرتك</p><div class="stats"><div class="stat">الأعضاء: <b id="count">0 / 20</b></div><div class="stat">طلبات الانضمام: <b id="requestsCount">0</b></div></div></div></header>
-<main class="wrap">
-<div class="top"><div><h2>لوحة الطاقم</h2><span class="muted">طاقم فارغ — أضف أعضاء حقيقيين بنفسك</span></div><button class="primary" onclick="show('join')">طلب انضمام</button></div>
-<nav><button class="active" onclick="tab('home',this)">الرئيسية</button><button onclick="tab('members',this)">الأعضاء</button><button onclick="tab('news',this)">الأخبار والتوب</button><button onclick="tab('chat',this)">الشات</button><button onclick="tab('admin',this)">الإدارة</button></nav>
-<section id="home" class="page"><div class="panel"><h3>أهلاً بك في الطاقم</h3><p class="muted">سجّل بياناتك أو أرسل طلب انضمام. لن تظهر أي أسماء أو شخصيات افتراضية ضمن قائمة الأعضاء.</p></div><h3>الأعضاء (20 خانة)</h3><div class="grid" id="homeMembers"></div></section>
-<section id="members" class="page hidden"><div class="panel"><div class="top"><h3>قائمة الأعضاء</h3><select id="sort" onchange="renderMembers()"><option value="slot">ترتيب الخانات</option><option value="level">المستوى</option><option value="support">الدعم %</option></select></div></div><div class="grid" id="membersGrid"></div></section>
-<section id="news" class="page hidden"><div class="panel"><h3>أخبار اللعبة و Top الشخصيات</h3><p class="muted">أضف الأخبار وقائمة الشخصيات يدويًا من لوحة الإدارة.</p><div id="newsList"></div><div id="topList"></div></div></section>
-<section id="chat" class="page hidden"><div class="panel"><h3>شات الطاقم</h3><p class="notice">هذه نسخة تجريبية محلية؛ الرسائل لا تصل لأجهزة الأعضاء الآخرين دون ربط قاعدة بيانات وخادم.</p><div class="chatlog" id="chatlog"></div><div class="stickers"><button onclick="sticker('🏴‍☠️')">🏴‍☠️</button><button onclick="sticker('🍖')">🍖</button><button onclick="sticker('⚔️')">⚔️</button><button onclick="sticker('😂')">😂</button><button onclick="sticker('👑')">👑</button></div><div class="top"><input id="message" placeholder="اكتب رسالة..." style="flex:1"><button class="primary" onclick="sendMsg()">إرسال</button></div></div></section>
-<section id="admin" class="page hidden"><div class="panel"><h3>إضافة عضو (القائد فقط)</h3><div class="grid"><label class="field">الاسم الشخصي<input id="name"></label><label class="field">كلمة مرور (للتجربة فقط)<input id="password" type="password"></label><label class="field">اسم اللعبة<input id="gameName"></label><label class="field">Game ID<input id="gameId"></label><label class="field">المستوى<input id="level" type="number" min="1"></label><label class="field">الرتبة الحالية<select id="rank"><option>S</option><option>S+</option><option>SS</option></select></label><label class="field">هدف الهايبر<input id="goal"></label><label class="field">Hyper Rank<input id="hyper"></label><label class="field">الشخصيات الرئيسية<input id="mains" placeholder="مثال: اكتب الشخصيات"></label><label class="field">Support %<input id="support" type="number" min="0" max="200"></label></div><button class="primary" onclick="addMember()">إضافة عضو</button><p class="notice">لا تدخل كلمات مرور حقيقية في هذه النسخة؛ يلزم خادم آمن للتسجيل الفعلي.</p></div>
-<div class="panel"><h3>طلبات الانضمام</h3><div id="requests"></div></div>
-<div class="panel"><h3>إضافة خبر</h3><div class="field">عنوان الخبر<input id="newsTitle"></div><div class="field">التفاصيل<textarea id="newsBody"></textarea></div><button onclick="addNews()">نشر الخبر</button><div class="field">Top الشخصيات<textarea id="topChars" placeholder="اكتب قائمة الشخصيات"></textarea></div><button onclick="saveTop()">حفظ التوب</button></div></section>
-<section id="join" class="page hidden"><div class="panel"><h3>طلب انضمام</h3><div class="grid"><label class="field">اسمك<input id="jname"></label><label class="field">اسم اللعبة<input id="jgame"></label><label class="field">Game ID<input id="jid"></label><label class="field">المستوى<input id="jlevel" type="number"></label></div><button class="primary" onclick="requestJoin()">إرسال الطلب</button><button onclick="tab('home',document.querySelector('nav button'))">رجوع</button></div></section>
+<header class="top">
+  <div class="logo">☠ ONE PIECE<br><small>BOUNTY RUSH</small></div>
+  <nav><a class="active" href="#home">⌂ الرئيسية</a><a href="#members">👥 أعضاء الطاقم</a><a href="#news">▤ الأخبار</a><a href="#events">🏆 الفعاليات</a><a href="#chat">💬 الشات</a><a href="#admin">⚙ الإدارة</a></nav>
+  <div class="user">👑 Jaber Momoshiki<br><small>قائد الطاقم</small></div>
+</header>
+<div class="layout" id="home">
+<aside class="side">
+  <div class="profile"><div class="avatar">☠</div><div><b>Jaber Momoshiki</b><p style="color:var(--gold);margin:6px 0">👑 قائد الطاقم</p></div></div>
+  <hr style="border-color:#332b20"><p>🏆 مستوى الطاقم: <b>Lv. 1</b></p><p>👥 عدد الأعضاء: <b id="memberCount">0 / 20</b></p><p>⭐ هدفنا القادم: <b>الوصول إلى Lv. 5</b></p>
+  <div class="menu"><button class="active" onclick="scrollTo(0,0)">⌂ لوحة التحكم</button><button onclick="openAdd()">👤 ملفي الشخصي</button><button onclick="alert('طلبات الانضمام ستظهر هنا عند ربط قاعدة بيانات')">👥 طلبات الانضمام</button><button id="admin">⚙ إدارة الطاقم</button><button onclick="document.querySelector('#news').scrollIntoView()">▤ الأخبار</button><button onclick="document.querySelector('#events').scrollIntoView()">🏆 الفعاليات</button><button onclick="document.querySelector('#chat').scrollIntoView()">💬 الشات الجماعي</button></div>
+</aside>
+<main class="center">
+<section class="hero"><div><h1>طاقم الأساطير</h1><p>ONE PIECE BOUNTY RUSH</p><p>“معًا نحو القمة ... هدف واحد”</p></div></section>
+<section class="stats"><div class="stat">📊 إحصائيات الطاقم<strong id="activeCount">0</strong><small>أعضاء نشطين</small></div><div class="stat">⭐ متوسط المستوى<strong id="avgLevel">--</strong></div><div class="stat">👑 أعلى لاعب<strong id="topPlayer">--</strong></div><div class="stat">🏆 إجمالي القوة<strong id="totalPower">0</strong></div></section>
+<section class="members" id="members"><div class="section-title"><span>👥 أعضاء الطاقم <span id="countLabel">(0 / 20)</span></span><button class="goldbtn" onclick="openAdd()">＋ إضافة عضو</button></div><div class="section-title" style="border:0;color:#ddd">الترتيب حسب: <select id="sort" onchange="renderMembers()" style="background:#111;color:white;border:1px solid #6b4c1b;padding:7px;border-radius:6px"><option value="name">الاسم</option><option value="level">المستوى</option><option value="support">الدعم</option></select></div><div class="member-grid" id="memberGrid"></div></section>
+<div class="columns">
+<section class="panel" id="news"><div class="section-title">📢 أخبار الطاقم <button class="goldbtn" onclick="addNews()">＋ إضافة خبر</button></div><div class="empty" id="newsList">لا توجد أخبار حاليًا<br><small>سيتم إضافة الأخبار هنا.</small></div></section>
+<section class="panel" id="events"><div class="section-title">🗓 الفعاليات القادمة <button class="goldbtn" onclick="addEvent()">＋ إضافة فعالية</button></div><div class="empty" id="eventList">لا توجد فعاليات حاليًا</div></section>
+</div>
 </main>
+<aside class="right">
+<section class="panel" id="chat"><div class="section-title">💬 الشات الجماعي</div><div class="chatbody"><div class="chatwelcome">👒<h3>مرحبًا بكم في شات الطاقم!</h3><p>تواصلوا مع بعض وتبادلوا الأحاديث والملصقات 😊</p></div><div class="chatmessages" id="messages"></div><form class="chatform" onsubmit="sendMessage(event)"><input id="message" placeholder="اكتب رسالتك هنا..." maxlength="300"><button class="goldbtn">➤</button></form><div style="display:flex;gap:5px;margin-top:8px"><button class="goldbtn" onclick="sticker('🏴‍☠️')">🏴‍☠️</button><button class="goldbtn" onclick="sticker('👒')">👒</button><button class="goldbtn" onclick="sticker('🍖')">🍖</button><button class="goldbtn" onclick="sticker('😂')">😂</button><button class="goldbtn" onclick="sticker('🔥')">🔥</button></div></div></section>
+<section class="panel"><div class="section-title">📈 إحصائيات اللعبة</div><div class="empty">متوسط الدعم <h2 id="supportAvg">0%</h2>أعلى رتبة <h2 style="color:#ff69c9">SS+</h2></div></section>
+<section class="panel"><div class="section-title">👑 توب الشخصيات</div><div class="tops"><span>👒</span><span>⚔️</span><span>🍳</span><span>🔥</span></div><div class="empty">أضف أو حدّث الشخصيات المميزة من لوحة الإدارة.</div></section>
+</aside>
+</div>
+<footer>طاقم الأساطير • One Piece Bounty Rush</footer>
+<dialog id="memberDialog"><form id="memberForm" onsubmit="saveMember(event)"><h2>إضافة عضو للطاقم</h2><label>اسم العضو</label><input id="mName" required maxlength="40"><div class="formrow"><div><label>اسم اللعبة (In-Game Name)</label><input id="mGame" required maxlength="40"></div><div><label>Game ID</label><input id="mId" required maxlength="40"></div></div><div class="formrow"><div><label>المستوى</label><input id="mLevel" type="number" min="1" max="100" value="1" required></div><div><label>رتبة الهايبر</label><select id="mRank"><option>S</option><option>S+</option><option>SS</option><option>SS+</option></select></div></div><div class="formrow"><div><label>الدعم %</label><input id="mSupport" type="number" min="0" max="300" value="0"></div><div><label>قوة العضو</label><input id="mPower" type="number" min="0" value="0"></div></div><label>الشخصيات الرئيسية</label><input id="mMain" placeholder="مثال: لوفي، زورو"><div class="actions"><button class="goldbtn" type="submit">حفظ العضو</button><button type="button" onclick="closeDialog()">إلغاء</button></div></form></dialog>
 <script>
-let members=[],requests=[],news=[],topChars='',messages=[];
-function tab(id,btn){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active')}
-function show(id){tab(id)}
-function renderMembers(){let sorted=[...members];let s=document.getElementById('sort')?.value;if(s==='level')sorted.sort((a,b)=>b.level-a.level);if(s==='support')sorted.sort((a,b)=>b.support-a.support);let html='';for(let i=0;i<20;i++){let m=sorted[i];html+=m?`<article class="member"><h3>${esc(m.gameName||m.name)}</h3><small>${esc(m.gameId)} · ${esc(m.rank)} · مستوى ${esc(m.level)}</small><p>Hyper: ${esc(m.hyper||'—')} | الهدف: ${esc(m.goal||'—')}</p><p>Support: ${esc(m.support)}% · ${esc(m.mains||'—')}</p></article>`:`<article class="member"><h3>خانة عضو ${i+1}</h3><small>فارغة — بانتظار عضو حقيقي</small></article>`}document.getElementById('membersGrid').innerHTML=html;document.getElementById('homeMembers').innerHTML=html;document.getElementById('count').textContent=members.length+' / 20';}
-function addMember(){if(members.length>=20)return alert('اكتمل العدد: 20 عضوًا');let m={};['name','gameName','gameId','level','rank','goal','hyper','mains','support'].forEach(k=>m[k]=document.getElementById(k).value.trim());if(!m.name||!m.gameName||!m.gameId)return alert('أدخل الاسم الشخصي واسم اللعبة وID');members.push(m);renderMembers();alert('تمت إضافة العضو في هذه الجلسة');}
-function requestJoin(){let m={name:jname.value,gameName:jgame.value,gameId:jid.value,level:jlevel.value};if(!m.name||!m.gameName||!m.gameId)return alert('أكمل البيانات المطلوبة');requests.push(m);renderRequests();requestsCount.textContent=requests.length;alert('تم إرسال الطلب للقائد (محليًا)');}
-function renderRequests(){requestsEl=document.getElementById('requests');requestsEl.innerHTML=requests.map((r,i)=>`<div class="news-item">${esc(r.name)} — ${esc(r.gameName)} (${esc(r.gameId)}) <button onclick="accept(${i})">قبول</button> <button onclick="reject(${i})">رفض</button></div>`).join('')||'<p class="muted">لا توجد طلبات.</p>'}
-function accept(i){if(members.length>=20)return alert('الطاقم مكتمل');members.push({...requests[i],rank:'S',support:0});requests.splice(i,1);renderRequests();renderMembers();requestsCount.textContent=requests.length}
-function reject(i){requests.splice(i,1);renderRequests();requestsCount.textContent=requests.length}
-function addNews(){if(!newsTitle.value.trim())return alert('اكتب عنوان الخبر');news.unshift({t:newsTitle.value,b:newsBody.value});renderNews();newsTitle.value='';newsBody.value=''}
-function saveTop(){topChars=document.getElementById('topChars').value;renderNews()}
-function renderNews(){document.getElementById('newsList').innerHTML=news.map(n=>`<div class="news-item"><b>${esc(n.t)}</b><p>${esc(n.b)}</p></div>`).join('')||'<p class="muted">لا توجد أخبار بعد.</p>';document.getElementById('topList').innerHTML='<h3>Top الشخصيات</h3><p>'+esc(topChars||'لم تتم إضافة قائمة بعد.')+'</p>'}
-function sendMsg(){let v=document.getElementById('message').value.trim();if(!v)return;messages.push(v);document.getElementById('message').value='';renderChat()}
-function sticker(s){messages.push(s);renderChat()}
-function renderChat(){document.getElementById('chatlog').innerHTML=messages.map(m=>`<div class="chatmsg">${esc(m)}</div>`).join('');document.getElementById('chatlog').scrollTop=99999}
-function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-renderMembers();renderRequests();renderNews();
-</script></body></html>
+const STORE='opbr_crew_members_v1';let members=JSON.parse(localStorage.getItem(STORE)||'[]');
+function save(){localStorage.setItem(STORE,JSON.stringify(members))}
+function renderMembers(){const grid=document.getElementById('memberGrid');grid.innerHTML='';let list=[...members];const sort=document.getElementById('sort').value;if(sort==='level')list.sort((a,b)=>b.level-a.level);else if(sort==='support')list.sort((a,b)=>b.support-a.support);else list.sort((a,b)=>a.name.localeCompare(b.name,'ar'));for(let i=0;i<20;i++){const m=list[i];const b=document.createElement('button');b.className='slot'+(m?' filled':'');b.innerHTML=m?`<span class="plus">👤</span><b>${escapeHtml(m.name)}</b><small>Lv. ${m.level} • ${escapeHtml(m.rank)}</small>`:'<span class="plus">＋</span><small>مركز شاغر</small>';if(!m)b.onclick=()=>openAdd();else b.onclick=()=>{if(confirm(`${m.name}\\nاللعبة: ${m.game}\\nID: ${m.id}\\nالمستوى: ${m.level}\\nالدعم: ${m.support}%\\n\\nحذف هذا العضو؟`)){members=members.filter(x=>x.id!==m.id);save();renderMembers()}};grid.appendChild(b)}document.getElementById('memberCount').textContent=members.length+' / 20';document.getElementById('countLabel').textContent='('+members.length+' / 20)';document.getElementById('activeCount').textContent=members.length;document.getElementById('avgLevel').textContent=members.length?(members.reduce((s,m)=>s+m.level,0)/members.length).toFixed(1):'--';document.getElementById('topPlayer').textContent=members.length?members.reduce((a,b)=>a.level>b.level?a:b).name:'--';document.getElementById('totalPower').textContent=members.reduce((s,m)=>s+m.power,0).toLocaleString();document.getElementById('supportAvg').textContent=(members.length?members.reduce((s,m)=>s+m.support,0)/members.length:0).toFixed(1)+'%'}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function openAdd(){if(members.length>=20){alert('اكتمل عدد الطاقم: 20 عضوًا');return}document.getElementById('memberForm').reset();document.getElementById('memberDialog').showModal()}
+function closeDialog(){document.getElementById('memberDialog').close()}
+function saveMember(e){e.preventDefault();if(members.length>=20)return alert('الطاقم مكتمل');const id=document.getElementById('mId').value.trim();if(members.some(m=>m.id===id))return alert('هذا الـ ID مسجل بالفعل');members.push({id,name:document.getElementById('mName').value.trim(),game:document.getElementById('mGame').value.trim(),level:+document.getElementById('mLevel').value,rank:document.getElementById('mRank').value,support:+document.getElementById('mSupport').value||0,power:+document.getElementById('mPower').value||0,main:document.getElementById('mMain').value.trim()});save();renderMembers();closeDialog()}
+function sendMessage(e){e.preventDefault();const input=document.getElementById('message');if(!input.value.trim())return;sticker(input.value.trim());input.value=''}
+function sticker(text){const line=document.createElement('div');line.className='chatline';line.textContent='Jaber Momoshiki: '+text;document.getElementById('messages').appendChild(line);document.getElementById('messages').scrollTop=99999}
+function addNews(){const t=prompt('اكتب الخبر:');if(t){const d=document.getElementById('newsList');d.className='empty';d.textContent=t}}
+function addEvent(){const t=prompt('اكتب اسم الفعالية وموعدها:');if(t){const d=document.getElementById('eventList');d.className='empty';d.textContent=t}}
+renderMembers();
+</script>
+</body>
+</html>
