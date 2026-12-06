@@ -237,3 +237,64 @@ if(session&&(isLeader()||load(REQ,[]).some(r=>r.id===session.id&&r.status==='app
 </script>
 <!-- ===== نهاية الكود ===== -->
 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>طلب انضمام - طاقم الأساطير</title>
+<style>
+  body{margin:0;background:#12121f;color:#fff;font-family:Tahoma,Arial,sans-serif;display:flex;justify-content:center;padding:20px}
+  .box{width:100%;max-width:360px;background:#1b1b2f;border-radius:16px;padding:20px}
+  h2{text-align:center;margin-top:0}
+  input,button{width:100%;box-sizing:border-box;padding:12px;margin-top:10px;border-radius:10px;border:0;font-size:16px}
+  button{background:#ff9f1c;font-weight:bold;cursor:pointer}
+  #msg{margin-top:12px;text-align:center}
+</style>
+</head>
+<body>
+<div class="box">
+  <h2>⚓ انضم لطاقم الأساطير</h2>
+  <input id="name" placeholder="اسمك" maxlength="40">
+  <input id="gameId" placeholder="الآي دي في اللعبة" maxlength="30">
+  <button id="sendBtn">إرسال الطلب</button>
+  <div id="msg"></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+  // ضع هنا إعدادات Firebase حقتك (من الخطوة 3 في الشرح)
+  var firebaseConfig = {
+    apiKey: "ضع_القيمة_هنا",
+    authDomain: "ضع_القيمة_هنا",
+    projectId: "ضع_القيمة_هنا",
+    appId: "ضع_القيمة_هنا"
+  };
+  firebase.initializeApp(firebaseConfig);
+  var db = firebase.firestore();
+
+  document.getElementById("sendBtn").onclick = function () {
+    var name = document.getElementById("name").value.trim();
+    var gameId = document.getElementById("gameId").value.trim();
+    var msg = document.getElementById("msg");
+    if (!name || !gameId) { msg.textContent = "عبّي الاسم والآي دي"; return; }
+    this.disabled = true;
+    db.collection("requests").add({
+      name: name,
+      gameId: gameId,
+      status: "pending",
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    }).then(function () {
+      msg.textContent = "✅ وصل طلبك للقائد، انتظر الرد";
+      document.getElementById("name").value = "";
+      document.getElementById("gameId").value = "";
+    }).catch(function () {
+      msg.textContent = "❌ صار خطأ، حاول مرة ثانية";
+    }).finally(function () {
+      document.getElementById("sendBtn").disabled = false;
+    });
+  };
+</script>
+</body>
+</html>
