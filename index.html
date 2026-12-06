@@ -594,3 +594,94 @@ function openNews(kind){
   document.addEventListener("pointerdown", e => { if (e.target !== btn) start(); }, { once: true });
 })();
 </script>
+<style>
+#bgPanel button{display:block;width:100%;margin:6px 0;padding:9px;border-radius:10px;border:0;background:#2a2418;color:#f4b400;font-size:14px}
+#bgPanel button.red{background:#5a1a1a;color:#fff}
+</style>
+<button id="bgBtn" style="display:none;position:fixed;right:14px;bottom:14px;z-index:9999;padding:10px 16px;border-radius:50px;border:0;background:#f4b400;color:#000;font-size:16px">🎨 الخلفيات</button>
+<div id="bgPanel" style="display:none;position:fixed;right:14px;bottom:64px;z-index:9999;width:230px;padding:10px;border-radius:14px;background:#14141f;border:1px solid #f4b400;color:#fff;text-align:center">
+  <button data-a="site">🖼 تغيير خلفية الموقع</button>
+  <button data-a="prof">👤 تغيير خلفية البروفايل</button>
+  <button class="red" data-a="reset">↺ استرجاع الأصلي</button>
+</div>
+<script>
+(() => {
+  const KEY = { site: "opbr_bg_site", prof: "opbr_bg_prof" };
+  const st = document.createElement("style");
+  document.head.appendChild(st);
+  let card = null, target = "site";
+  const get = k => { try { return localStorage.getItem(KEY[k]); } catch (e) { return null; } };
+
+  function findCard() {
+    if (card && document.contains(card)) return card;
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = w.nextNode())) {
+      if (!n.nodeValue.includes("قائد الطاقم")) continue;
+      let e = n.parentElement;
+      while (e && e !== document.body) {
+        const cs = getComputedStyle(e);
+        if (parseFloat(cs.borderTopWidth) > 0 && e.offsetWidth > 250 && e.offsetHeight > 120) {
+          card = e; e.setAttribute("data-profcard", "1"); return e;
+        }
+        e = e.parentElement;
+      }
+    }
+    return null;
+  }
+  function apply() {
+    let css = "";
+    const s = get("site"), p = get("prof");
+    if (s) css += `body{background-image:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),url("${s}")!important;background-size:cover!important;background-position:center!important;background-attachment:fixed!important}`;
+    if (p && findCard()) css += `[data-profcard]{background-image:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.45)),url("${p}")!important;background-size:cover!important;background-position:center!important}`;
+    st.textContent = css;
+  }
+  function shrink(file, max) {
+    return new Promise((ok, no) => {
+      const r = new FileReader();
+      r.onload = () => {
+        const im = new Image();
+        im.onload = () => {
+          const k = Math.min(1, max / Math.max(im.width, im.height));
+          const c = document.createElement("canvas");
+          c.width = im.width * k; c.height = im.height * k;
+          c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+          ok(c.toDataURL("image/jpeg", 0.7));
+        };
+        im.onerror = no; im.src = r.result;
+      };
+      r.onerror = no; r.readAsDataURL(file);
+    });
+  }
+  const inp = document.createElement("input");
+  inp.type = "file"; inp.accept = "image/*";
+  inp.onchange = async () => {
+    const f = inp.files[0]; inp.value = "";
+    if (!f) return;
+    try {
+      const d = await shrink(f, target === "site" ? 1280 : 900);
+      localStorage.setItem(KEY[target], d);
+      apply();
+    } catch (e) { alert("تعذر حفظ الصورة، جرّب صورة أصغر"); }
+  };
+  const btn = document.getElementById("bgBtn"), panel = document.getElementById("bgPanel");
+  btn.onclick = () => { panel.style.display = panel.style.display === "none" ? "block" : "none"; };
+  panel.onclick = e => {
+    const a = e.target.dataset && e.target.dataset.a;
+    if (!a) return;
+    if (a === "reset") {
+      try { localStorage.removeItem(KEY.site); localStorage.removeItem(KEY.prof); } catch (x) {}
+      apply();
+    } else { target = a; inp.click(); }
+    panel.style.display = "none";
+  };
+  apply();
+  setInterval(() => {
+    let lead = false;
+    try { lead = typeof isLeader === "function" && isLeader(); } catch (e) {}
+    btn.style.display = lead ? "block" : "none";
+    if (!lead) panel.style.display = "none";
+    if (!card) apply();
+  }, 1000);
+})();
+</script>
