@@ -517,81 +517,26 @@ function openNews(kind){
   nd.close();loadNews()};
  nd.showModal()}
 </script>
-<button id="musicBtn" style="position:fixed;left:14px;bottom:14px;z-index:9999;padding:10px 16px;border-radius:50px;border:0;background:#e63946;color:#fff;font-size:16px">🎵 موسيقى</button>
+<button id="musicBtn" style="position:fixed;left:14px;bottom:14px;z-index:9999;padding:10px 16px;border-radius:50px;border:0;background:#2a9d5c;color:#fff;font-size:16px">🎧 نشيد</button>
 <script>
 (() => {
-  let ctx, master, timer, nb, step = 0, next = 0, on = false;
-  const BPM = 170, S = 60 / BPM / 4;
-  const roots = [55, 43.65, 65.41, 49];
-  const chords = [[220,261.63,329.63],[174.61,220,261.63],[261.63,329.63,392],[196,246.94,293.66]];
-  const mel = [
-    [440,0,523.25,0,659.25,0,523.25,0,440,0,523.25,659.25,880,0,659.25,0],
-    [349.23,0,440,0,523.25,0,440,0,349.23,0,440,523.25,698.46,0,523.25,0],
-    [523.25,0,659.25,0,783.99,0,659.25,0,523.25,0,659.25,783.99,1046.5,0,783.99,0],
-    [392,0,493.88,0,587.33,0,493.88,0,392,0,493.88,587.33,783.99,0,587.33,0]
-  ];
-  function init() {
-    ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const comp = ctx.createDynamicsCompressor();
-    master = ctx.createGain(); master.gain.value = 0.8;
-    master.connect(comp); comp.connect(ctx.destination);
-  }
-  function osc(f, t, d, type, v, det, lp) {
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = type; o.frequency.value = f; o.detune.value = det || 0;
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(v, t + 0.005);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-    let n = o;
-    if (lp) { const fl = ctx.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.value = lp; o.connect(fl); n = fl; }
-    n.connect(g); g.connect(master); o.start(t); o.stop(t + d + 0.02);
-  }
-    function noise(t, d, v, type, freq) {
-    if (!nb) {
-      nb = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-      const a = nb.getChannelData(0);
-      for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1;
-    }
-    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-    s.buffer = nb; f.type = type; f.frequency.value = freq;
-    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
-    s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + d);
-  }
-  function kick(t) {
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.frequency.setValueAtTime(160, t);
-    o.frequency.exponentialRampToValueAtTime(42, t + 0.1);
-    g.gain.setValueAtTime(1, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
-    o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.26);
-  }
-  function snare(t) { noise(t, 0.18, 0.7, "highpass", 1800); osc(190, t, 0.1, "triangle", 0.4); }
-  function play(s, t) {
-    const bar = (s >> 4) % 4, k = s % 16;
-    if (k % 4 === 0) kick(t);
-    if (k === 4 || k === 12) snare(t);
-    if (bar === 3 && k > 12) snare(t);
-    if (k % 4 === 2) noise(t, 0.08, 0.35, "highpass", 7500);
-    if (k % 2 === 1) noise(t, 0.03, 0.15, "highpass", 9000);
-    if (k % 2 === 0) osc(roots[bar] * (k % 4 === 2 ? 2 : 1), t, S * 1.8, "sawtooth", 0.35, 0, 500);
-    if (k === 0 || k === 6 || k === 10) chords[bar].forEach(f => osc(f * 2, t, S * 2.5, "sawtooth", 0.07, 6, 2500));
-    const m = mel[bar][k];
-    if (m) { osc(m, t, S * 2, "sawtooth", 0.12, -7, 4000); osc(m, t, S * 2, "square", 0.05, 7, 4000); }
-  }
-  function sched() {
-    while (next < ctx.currentTime + 0.2) { play(step, next); next += S; step = (step + 1) % 64; }
-  }
+  const a = new Audio("nasheed.mp3");
+  a.loop = true; a.volume = 0.7; a.preload = "auto";
   const btn = document.getElementById("musicBtn");
+  const KEY = "opbr_nasheed_off";
+  let on = false;
+  const off = () => { try { return localStorage.getItem(KEY) === "1"; } catch (e) { return false; } };
+  const setOff = v => { try { localStorage.setItem(KEY, v ? "1" : "0"); } catch (e) {} };
   function start() {
     if (on) return;
-    if (!ctx) init();
-    ctx.resume(); next = ctx.currentTime + 0.1;
-    timer = setInterval(sched, 25); on = true; btn.textContent = "🔇 إيقاف";
+    a.play().then(() => { on = true; btn.textContent = "🔇 إيقاف"; }).catch(() => {});
   }
-  function stop() {
-    clearInterval(timer); on = false; btn.textContent = "🎵 موسيقى";
-  }
-  btn.onclick = () => (on ? stop() : start());
-  document.addEventListener("pointerdown", e => { if (e.target !== btn) start(); }, { once: true });
+  function stop() { a.pause(); on = false; btn.textContent = "🎧 نشيد"; }
+  btn.onclick = () => { if (on) { stop(); setOff(true); } else { start(); setOff(false); } };
+  document.addEventListener("pointerdown", e => { if (e.target !== btn && !off()) start(); }, { once: true });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) a.pause(); else if (on) a.play().catch(() => {});
+  });
 })();
 </script>
 <style>
