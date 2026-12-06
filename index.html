@@ -610,3 +610,76 @@ function openNews(kind){
   }, 1000);
 })();
 </script>
+<style>
+#rulesBox .rw{background:#14141f;border:1px solid #3a3320;border-radius:12px;padding:10px 12px;margin:8px 0;line-height:1.7;font-size:15px}
+#rulesBox .rt{flex:1;padding:10px;border:0;border-radius:10px;background:#2a2418;color:#f4b400;font-size:15px}
+#rulesBox .rt.on{background:#f4b400;color:#000}
+#rulesBox .rbtn{display:block;width:100%;padding:12px;border:0;border-radius:12px;background:#f4b400;color:#000;font-size:17px;margin-top:10px}
+#rulesBox .rbtn:disabled{opacity:.4}
+</style>
+<button id="infoBtn" style="position:fixed;left:66px;bottom:12px;z-index:9999;width:46px;height:46px;border-radius:50%;border:0;background:#f4b400;color:#000;font-size:22px">ℹ️</button>
+<div id="rulesBox" style="display:none;position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.94);overflow:auto;padding:14px;direction:rtl;color:#fff">
+  <div style="max-width:520px;margin:auto">
+    <h2 style="color:#f4b400;text-align:center;margin:6px 0">☠ طاقم الأساطير</h2>
+    <p style="text-align:center;opacity:.8;margin:0 0 10px">One Piece Bounty Rush</p>
+    <div style="display:flex;gap:8px;margin-bottom:6px">
+      <button class="rt" id="rbT1">📜 القواعد</button>
+      <button class="rt" id="rbT2">📖 شرح الموقع</button>
+    </div>
+    <div id="rbBody"></div>
+    <div id="rbFoot"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const KEY = "opbr_rules_v1";
+  const RULES = [
+    "الاحترام أولًا: ممنوع السب والشتم والإساءة لأي عضو في الشات أو الموقع.",
+    "اكتب بياناتك الصحيحة: اسم العضو و Game ID ومستواك كما هي في اللعبة.",
+    "الحد الأقصى للطاقم 20 عضوًا، والقبول بيد القائد فقط.",
+    "الالتزام بالفعاليات والتحديات التي يعلنها القائد.",
+    "ممنوع نشر الروابط أو الإعلانات أو الدعوات لطواقم ثانية بدون إذن القائد.",
+    "ممنوع التكرار والإزعاج في الشات (سبام).",
+    "الأخبار والفعاليات وإدارة الأعضاء من صلاحية القائد فقط.",
+    "القائد له الحق في إزالة أي عضو يخالف القواعد."
+  ];
+  const GUIDE = [
+    ["🏠 الرئيسية", "تعرض مستوى الطاقم وعدد الأعضاء وهدفنا القادم، مع لوحة التحكم."],
+    ["👥 أعضاء الطاقم", "قائمة اللاعبين مع المستوى والدعم والرتبة والقوة، ويمكن ترتيبها حسب الاسم أو المستوى أو الدعم."],
+    ["▤ الأخبار", "أخبار الطاقم والتحديثات المهمة. القائد هو الذي ينشرها."],
+    ["🏆 الفعاليات", "الفعاليات القادمة للطاقم وتواريخها."],
+    ["💬 الشات الجماعي", "دردشة للأعضاء لتبادل الأحاديث والملصقات."],
+    ["📊 إحصائيات الطاقم", "عدد الأعضاء النشطين، ومتوسط المستوى، وأعلى لاعب، وإجمالي القوة."],
+    ["📈 إحصائيات اللعبة", "متوسط الدعم وأعلى رتبة وتوب الشخصيات."],
+    ["👥 طلبات الانضمام", "من يريد الدخول للطاقم يرسل طلبه، والقائد يراجعه ويقبله."],
+    ["📲 دعوة الأصدقاء", "امسح الباركود أو شارك الرابط لدعوة لاعبين جدد."],
+    ["🎨 الخلفيات", "للقائد فقط: تغيير خلفية الموقع وخلفية البروفايل."]
+  ];
+  const $ = id => document.getElementById(id);
+  const ok = () => { try { return localStorage.getItem(KEY) === "1"; } catch (e) { return false; } };
+  const save = () => { try { localStorage.setItem(KEY, "1"); } catch (e) {} };
+  let tab = "rules";
+
+  function render() {
+    $("rbBody").innerHTML = tab === "rules"
+      ? RULES.map((r, i) => `<div class="rw"><b>${i + 1}.</b> ${r}</div>`).join("")
+      : GUIDE.map(g => `<div class="rw"><b>${g[0]}</b><br><small style="opacity:.85">${g[1]}</small></div>`).join("");
+    $("rbT1").className = "rt" + (tab === "rules" ? " on" : "");
+    $("rbT2").className = "rt" + (tab === "guide" ? " on" : "");
+    if (ok()) {
+      $("rbFoot").innerHTML = '<button class="rbtn" id="rbClose">إغلاق</button>';
+      $("rbClose").onclick = close;
+    } else {
+      $("rbFoot").innerHTML = '<label style="display:block;margin:12px 0 4px"><input type="checkbox" id="rbChk"> قرأت القواعد وأوافق عليها</label><button class="rbtn" id="rbGo" disabled>دخول الموقع</button>';
+      $("rbChk").onchange = () => { $("rbGo").disabled = !$("rbChk").checked; };
+      $("rbGo").onclick = () => { save(); close(); };
+    }
+  }
+  function open() { render(); $("rulesBox").style.display = "block"; }
+  function close() { $("rulesBox").style.display = "none"; }
+  $("rbT1").onclick = () => { tab = "rules"; render(); };
+  $("rbT2").onclick = () => { tab = "guide"; render(); };
+  $("infoBtn").onclick = open;
+  if (!ok()) open();
+})();
+</script>
