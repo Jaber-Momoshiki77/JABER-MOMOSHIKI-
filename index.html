@@ -245,6 +245,95 @@ async function setReq(i,st){try{await api('/decide',{method:'POST',headers:hdr()
 })();
 </script> 
 </body>
+  <style>
+#pfBox{display:none;position:fixed;inset:0;z-index:10001;overflow-y:auto;text-align:center;color:#fff;padding:max(18px,env(safe-area-inset-top)) 14px 30px;background:#000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cg fill='%237a0f14' stroke='%23e6e6e6' stroke-width='2'%3E%3Ccircle cx='45' cy='60' r='17'/%3E%3Ccircle cx='68' cy='47' r='20'/%3E%3Ccircle cx='93' cy='60' r='17'/%3E%3Crect x='45' y='60' width='48' height='17' stroke='none'/%3E%3Cpath d='M45 77H93'/%3E%3C/g%3E%3C/svg%3E")}
+#pfX{position:absolute;top:16px;left:14px;width:52px;height:52px;border-radius:50%;border:2px solid var(--gold);background:#000a;color:#fff;font-size:26px;box-shadow:0 0 14px #ffc21a99}
+.pfAv{width:120px;height:120px;border-radius:50%;margin:0 auto;border:4px solid #fff;outline:3px solid var(--gold);overflow:hidden;box-shadow:0 0 22px #ffc21acc;background:#111}
+.pfAv img{width:100%;height:100%;object-fit:cover;object-position:top}
+#pfName{font-size:28px;font-weight:900;margin:14px 0 4px;text-shadow:0 0 14px var(--gold)}
+#pfRank{opacity:.9;font-weight:700}
+.pfStage{position:relative;margin:14px auto 0;max-width:420px;min-height:440px}
+.pfStage .chr{display:block;margin:0 auto;height:420px;max-width:78%;object-fit:contain;position:relative;z-index:1;border-radius:18px;border:2px solid #ffc21a55;filter:drop-shadow(0 0 18px #000)}
+.pfPlat{position:absolute;left:4%;right:4%;bottom:4px;height:50px;border:2px solid var(--gold);border-radius:50%;box-shadow:0 0 18px #ffc21a88}
+.pfStats{position:absolute;right:0;top:40px;z-index:2;display:flex;flex-direction:column;gap:10px}
+.pfS{width:96px;padding:8px 4px;border:2px solid var(--gold);border-radius:18px;background:#000c;box-shadow:0 0 14px #ffc21a66}
+.pfS b{display:block;font-size:22px}.pfS small{font-size:12px}
+#pfBtn{width:100%;max-width:420px;margin-top:16px;padding:16px;border:2px solid var(--gold2);border-radius:20px;font-weight:800;font-size:20px;background:linear-gradient(#e3b94a,#b88a1a);color:#1a1205}
+#pfBtn:disabled{opacity:.55}
+</style>
+<script>
+(function(){
+  const IMG='images%20(1).jpeg'; /* اسم صورة مادارا */
+  const $=id=>document.getElementById(id);
+  const gid=()=>session.role==='leader'?session.pass:session.id;
+  let dirty=false;
+  const box=document.createElement('div');
+  box.id='pfBox';
+  box.innerHTML=`<button id="pfX">✕</button>
+  <div class="pfAv"><img id="pfAv" alt=""></div>
+  <div id="pfName"></div><div id="pfRank"></div>
+  <div class="pfStage"><img class="chr" id="pfChr" alt=""><div class="pfPlat"></div>
+  <div class="pfStats">
+   <div class="pfS"><div>💠</div><b id="pfPts">0</b><small>نقاط مادارا</small></div>
+   <div class="pfS"><div>🔥</div><b id="pfStk">0</b><small>أيام متتالية</small></div>
+   <div class="pfS"><div>🎯</div><b id="pfLeft">12</b><small>أيام للفتح</small></div>
+  </div></div>
+  <div id="pfMsg" style="margin-top:10px;font-size:14px;opacity:.9"></div>
+  <button id="pfBtn"></button>`;
+  document.body.appendChild(box);
+  $('pfAv').src=IMG; $('pfChr').src=IMG;
+
+  function set(p,s,lead){
+    $('pfPts').textContent=p;
+    $('pfStk').textContent=lead?'—':s;
+    $('pfLeft').textContent=Math.max(0,Math.ceil((1200-p)/100));
+    $('pfRank').textContent=lead?'LEADER 👑':p>=1200?'GLD 🥇':p>=400?'SLV 🥈':'BRZ 🥉';
+  }
+  async function refresh(){
+    const b=$('pfBtn');
+    $('pfName').textContent=session.name;
+    if(isLeader()){
+      set(1200,0,true);
+      $('pfMsg').textContent='👑 القائد معه مادارا مجاناً';
+      b.textContent='👑 قائد الطاقم'; b.disabled=true; return;
+    }
+    try{
+      const r=await api('/points/'+encodeURIComponent(gid()),{headers:hdr()});
+      set(r.points,r.streak||0,false);
+      if(r.points>=1200){
+        $('pfMsg').textContent='🔥 تم فتح مادارا المسارات الستة!';
+        b.textContent='🔥 مادارا مفتوح'; b.disabled=true;
+      }else{
+        $('pfMsg').textContent='';
+        b.disabled=!r.can;
+        b.textContent=r.can?'🎁 استلم 100 نقطة اليوم':'✅ استلمت اليوم، ارجع بكرة';
+      }
+    }catch(e){$('pfMsg').textContent='تعذر الاتصال بالسيرفر'}
+  }
+  function open(){
+    if(!session) return alert('سجل دخولك أول');
+    box.style.display='block'; document.body.style.overflow='hidden';
+    refresh();
+  }
+  $('pfX').onclick=()=>{
+    box.style.display='none'; document.body.style.overflow='';
+    if(dirty) location.reload();
+  };
+  $('pfBtn').onclick=async()=>{
+    let msg='';
+    try{await api('/claim',{method:'POST',headers:hdr(),body:JSON.stringify({gid:gid()})});dirty=true}
+    catch(e){msg=e.message==='403'?'لازم القائد يضيفك كعضو':e.message==='409'?'':'تعذر الاتصال'}
+    await refresh();
+    if(msg)$('pfMsg').textContent=msg;
+  };
+  const ob=document.createElement('button');
+  ob.className='goldbtn';
+  ob.style.cssText='width:100%;margin-top:8px';
+  ob.textContent='👤 بروفايل مادارا';
+  ob.onclick=open;
+  (document.querySelector('#mxCard .info')||document.querySelector('.center')).appendChild(ob);
+})();
+</script>
 </html>
 <!DOCTYPE html>
 <html lang="ar">
