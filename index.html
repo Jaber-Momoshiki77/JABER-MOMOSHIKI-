@@ -1189,3 +1189,89 @@ function openNews(kind){
   fixGrid();
 })();
 </script>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>بروفايلات الأعضاء</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap">
+<style>
+:root{--gold:#a56a00;--bg:#f6f1e6;--panel:#fffaf0;--line:#d9ccb0;--muted:#6b6354;--ink:#1c1a14;--teal:#0e8a9a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--gold:#f5b91b;--bg:#080912;--panel:#111321;--line:#383344;--muted:#a7a5b4;--ink:#f7f4ff;--teal:#2fd0e3}}
+:root[data-theme="dark"]{--gold:#f5b91b;--bg:#080912;--panel:#111321;--line:#383344;--muted:#a7a5b4;--ink:#f7f4ff;--teal:#2fd0e3}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,Arial,sans-serif;line-height:1.6}
+main{max-width:980px;margin:0 auto;padding:24px 16px 48px}
+h1{margin:0 0 16px;font-size:1.9rem;font-weight:900;color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
+.card.leader{border:2px solid var(--gold);grid-column:1/-1}
+.card.leader .body{display:grid;grid-template-columns:1fr;}
+@media(min-width:640px){.card.leader .body{grid-template-columns:1fr 240px}}
+.info{padding:16px}
+.info h2{margin:0;font-size:1.3rem}
+.tag{display:inline-block;font-size:.8rem;padding:1px 10px;border-radius:3px;background:var(--gold);color:#1c1a14;font-weight:700;margin-inline-start:6px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;margin:10px 0 0;font-size:.95rem}
+dt{color:var(--muted)}dd{margin:0;font-weight:700}
+.stage{position:relative;min-height:200px;display:flex;align-items:flex-end;justify-content:center;background:repeating-linear-gradient(135deg,transparent 0 12px,rgba(245,185,27,.10) 12px 13px),var(--bg);border-inline-start:1px solid var(--line)}
+.lucci{max-height:260px;max-width:100%;object-fit:contain;animation:float 3.2s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){.lucci{animation:none}}
+.slot{margin:auto;padding:12px;text-align:center;color:var(--muted);font-size:.85rem;border:2px dashed var(--line);border-radius:4px}
+.lock{padding:12px 16px;border-top:1px solid var(--line);font-size:.9rem}
+.bar{height:8px;background:var(--line);border-radius:4px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal)}
+.note{color:var(--muted);font-size:.85rem;margin:0 0 14px}
+</style>
+</head>
+<body>
+<main>
+  <h1>بروفايلات الأعضاء</h1>
+  <p class="note" id="note"></p>
+  <section class="grid" id="grid"></section>
+</main>
+<script>
+/* ===== الإعدادات ===== */
+var LUCCI_SRC = "lucci.webm";   // ضع ملف لوتشي (webm أو mp4 أو gif أو png) بنفس مجلد الصفحة
+var THRESHOLD = 1000;           // النقاط المطلوبة لفتح لوتشي للعضو
+var DEMO = [
+ {name:"القائد",lead:true,game:"OPBR",level:100,rank:"SS+",power:"8,420,000",support:300,points:5200,main:"لوتشي"},
+ {name:"ريان",game:"OPBR",level:100,rank:"SS",power:"6,150,000",support:280,points:1450,main:"زورو"},
+ {name:"سلمان",game:"OPBR",level:98,rank:"S+",power:"4,900,000",support:250,points:620,main:"سانجي"},
+ {name:"فهد",game:"OPBR",level:96,rank:"S",power:"3,800,000",support:210,points:90,main:"إيس"}
+];
+/* ===== الكود ===== */
+var grid=document.getElementById("grid");
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function isVideo(u){return /\.(webm|mp4)$/i.test(u)}
+function media(){
+  var el;
+  if(isVideo(LUCCI_SRC)){el=document.createElement("video");el.autoplay=true;el.loop=true;el.muted=true;el.playsInline=true}
+  else{el=document.createElement("img");el.alt="لوتشي"}
+  el.className="lucci";el.src=LUCCI_SRC;
+  el.onerror=function(){var s=document.createElement("div");s.className="slot";s.textContent="ضع ملف "+LUCCI_SRC+" هنا";el.replaceWith(s)};
+  return el;
+}
+function card(m){
+  var pts=Number(m.points)||0, unlocked=m.lead||pts>=THRESHOLD;
+  var c=document.createElement("article");c.className="card"+(m.lead?" leader":"");
+  var pct=Math.min(100,Math.round(pts/THRESHOLD*100));
+  c.innerHTML='<div class="body"><div class="info"><h2>'+esc(m.name)+(m.lead?'<span class="tag">قائد</span>':'')+'</h2>'+
+   '<dl><dt>اللعبة</dt><dd>'+esc(m.game)+'</dd><dt>المستوى</dt><dd>'+esc(m.level)+'</dd><dt>الرتبة</dt><dd>'+esc(m.rank)+'</dd>'+
+   '<dt>القوة</dt><dd>'+esc(m.power)+'</dd><dt>الدعم</dt><dd>'+esc(m.support)+'</dd><dt>الشخصية الرئيسية</dt><dd>'+esc(m.main)+'</dd>'+
+   '<dt>النقاط</dt><dd>'+pts.toLocaleString("ar")+'</dd></dl></div>'+
+   (unlocked?'<div class="stage"></div>':'')+'</div>'+
+   (unlocked?'':'<div class="lock">باقي '+(THRESHOLD-pts).toLocaleString("ar")+' نقطة لفتح لوتشي المتحرك<div class="bar"><i style="width:'+pct+'%"></i></div></div>');
+  if(unlocked){c.querySelector(".stage").appendChild(media())}
+  return c;
+}
+function render(list){grid.innerHTML="";list.sort(function(a,b){return (b.lead?1:0)-(a.lead?1:0)||(b.points||0)-(a.points||0)}).forEach(function(m){grid.appendChild(card(m))})}
+document.getElementById("note").textContent="لوتشي المتحرك يظهر للقائد، ولأي عضو وصل "+THRESHOLD.toLocaleString("ar")+" نقطة.";
+/* على موقعك الحقيقي يجيب الأعضاء من السيرفر، وإذا فشل يعرض التجربة */
+fetch("/members").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){render(d.length?d:DEMO)}).catch(function(){render(DEMO)});
+</script>
+</body>
+</html>
