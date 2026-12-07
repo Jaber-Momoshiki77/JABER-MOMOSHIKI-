@@ -1154,3 +1154,33 @@ function openNews(kind){
   render();load();setInterval(load,60000);
 })();
 </script>
+<style>
+.kc .lb{position:absolute;top:4px;left:4px;font-size:18px;filter:drop-shadow(0 0 4px #000);z-index:2}
+#kvBadge{display:inline-block;margin:6px 0;padding:5px 16px;border-radius:20px;font-weight:900;color:#1a1205;background:linear-gradient(90deg,#ffd95a,#ff9d00,#ffd95a);box-shadow:0 0 14px #ffc21a}
+</style>
+<script>
+(function(){
+  const L='Jaber Momoshiki';
+  function fixGrid(){
+    document.querySelectorAll('#kcGrid .kc[data-i]').forEach(c=>{
+      const n=c.querySelector('.nm small');
+      if(n&&n.textContent.indexOf(L)>-1&&!c.querySelector('.lb')){
+        const b=document.createElement('span');
+        b.className='lb';b.textContent='👑';
+        c.appendChild(b);
+        n.textContent='👑 للقائد';
+      }
+    });
+  }
+  function fixInfo(){
+    const i=document.getElementById('kvInfo');
+    if(i&&i.textContent.indexOf(L)>-1&&!i.querySelector('#kvBadge')){
+      i.innerHTML='<div id="kvBadge">👑 بطاقة خاصة بالقائد</div><br>'+i.innerHTML.replace('👤 جمعها:','👑 القائد:');
+    }
+  }
+  const g=document.getElementById('kcGrid'),v=document.getElementById('kvInfo');
+  if(g)new MutationObserver(fixGrid).observe(g,{childList:true,subtree:true});
+  if(v)new MutationObserver(fixInfo).observe(v,{childList:true});
+  fixGrid();
+})();
+</script>
