@@ -1191,3 +1191,51 @@ function openNews(kind){
 </script>
 </body>
 </html>
+<!-- ===== مشغل الموسيقى: الصقه قبل </body> في index.html ===== -->
+<style>
+#mp{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9999;font-family:Cairo,Tahoma,Arial,sans-serif;direction:rtl}
+#mp .mp-btn{width:52px;height:52px;border-radius:50%;border:2px solid #f5b91b;background:#111321;color:#f5b91b;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+#mp.playing .mp-btn{animation:mp-spin 4s linear infinite}
+@keyframes mp-spin{to{transform:rotate(360deg)}}
+#mp .mp-panel{display:none;position:absolute;left:0;bottom:62px;width:240px;background:#111321;color:#f7f4ff;border:1px solid #383344;border-radius:8px;padding:12px}
+#mp.open .mp-panel{display:block}
+#mp .mp-title{font-size:.9rem;font-weight:700;margin-bottom:8px}
+#mp .mp-row{display:flex;align-items:center;gap:8px;margin-top:8px}
+#mp .mp-play{background:#f5b91b;color:#1c1a14;border:0;border-radius:4px;padding:4px 14px;font:inherit;font-weight:700;cursor:pointer}
+#mp input[type=range]{flex:1;accent-color:#f5b91b;direction:ltr}
+#mp .mp-time{font-size:.75rem;color:#a7a5b4;direction:ltr}
+@media(prefers-reduced-motion:reduce){#mp.playing .mp-btn{animation:none}}
+</style>
+
+<div id="mp">
+  <div class="mp-panel">
+    <div class="mp-title">🎵 Rap Dragon Ball: Son Goku</div>
+    <input type="range" id="mp-seek" min="0" max="100" value="0" aria-label="التقدم">
+    <div class="mp-row">
+      <button class="mp-play" id="mp-play" type="button">تشغيل</button>
+      <span class="mp-time" id="mp-time">0:00</span>
+      <input type="range" id="mp-vol" min="0" max="1" step="0.05" value="0.7" aria-label="الصوت">
+    </div>
+  </div>
+  <button class="mp-btn" id="mp-toggle" type="button" aria-label="الموسيقى">♪</button>
+</div>
+
+<script>
+(function(){
+  var SRC = (typeof API !== "undefined" ? API : "") + "/music.m4a"; // يأخذ رابط سيرفرك تلقائياً
+  var box=document.getElementById("mp"), a=new Audio(SRC);
+  a.loop=true; a.preload="metadata";
+  var seek=document.getElementById("mp-seek"), vol=document.getElementById("mp-vol"),
+      play=document.getElementById("mp-play"), time=document.getElementById("mp-time");
+  try{var v=localStorage.getItem("mp-vol"); if(v!==null)vol.value=v}catch(e){}
+  a.volume=+vol.value;
+  function fmt(s){s=Math.floor(s||0);return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
+  function sync(){box.classList.toggle("playing",!a.paused);play.textContent=a.paused?"تشغيل":"إيقاف"}
+  document.getElementById("mp-toggle").onclick=function(){box.classList.toggle("open")};
+  play.onclick=function(){ if(a.paused){a.play().catch(function(){})}else{a.pause()} };
+  a.onplay=a.onpause=sync;
+  a.ontimeupdate=function(){ if(a.duration){seek.value=a.currentTime/a.duration*100} time.textContent=fmt(a.currentTime) };
+  seek.oninput=function(){ if(a.duration){a.currentTime=seek.value/100*a.duration} };
+  vol.oninput=function(){ a.volume=+vol.value; try{localStorage.setItem("mp-vol",vol.value)}catch(e){} };
+})();
+</script>
