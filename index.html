@@ -1189,8 +1189,6 @@ function openNews(kind){
   fixGrid();
 })();
 </script>
-</body>
-</html>
 <!-- ===== مشغل الموسيقى: الصقه قبل </body> في index.html ===== -->
 <style>
 #mp{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9999;font-family:Cairo,Tahoma,Arial,sans-serif;direction:rtl}
@@ -1239,3 +1237,5 @@ function openNews(kind){
   vol.oninput=function(){ a.volume=+vol.value; try{localStorage.setItem("mp-vol",vol.value)}catch(e){} };
 })();
 </script>
+</body>
+</html>
